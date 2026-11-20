@@ -10,8 +10,10 @@ from vehicle import Truck
 from environment import (
     MAP_WIDTH_M, MAP_HEIGHT_M, advance_truck, create_scenario, load_map_definitions,
     truck_footprint,
+    starting_truck,
 )
 from planner import ActionPlayer, HybridAStar, copy_truck
+from attempts import AttemptRecords, DEFAULT_RECORD_PATH, comparison_key
 
 
 WINDOW_SIZE = (960, 720)
@@ -24,14 +26,14 @@ TARGET_FPS = 60
 SIMULATION_DT = 1 / 120
 
 BACKGROUND = (240, 240, 240)
-MAP_BACKGROUND = (255, 255, 255)
+MAP_BACKGROUND = (35, 38, 42)
 MAP_BORDER = (190, 190, 190)
 
 
 class ParkingSimulator:
     """Own the window, events, coordinate conversion, and map drawing."""
 
-    def __init__(self, browser_view=None):
+    def __init__(self, browser_view=None, record_path=DEFAULT_RECORD_PATH):
         pygame.display.init()
         pygame.font.init()
         self.screen = pygame.display.set_mode(WINDOW_SIZE)
@@ -40,6 +42,7 @@ class ParkingSimulator:
         self.font = pygame.font.Font(None, 21)
         self.result_font = pygame.font.Font(None, 64)
         self.panel_font = pygame.font.Font(None, 32)
+        self.small_font = pygame.font.Font(None, 18)
         self.truck = Truck()
         self.accumulator = 0.0
         self.focused = True
@@ -49,15 +52,19 @@ class ParkingSimulator:
         self.map_menu_open = False
         self.menu_selection = 0
         self.map_button = pygame.Rect(80, 24, 140, 30)
-        self.map_panel = pygame.Rect(62, 86, 836, 548)
-        self.map_close_button = pygame.Rect(808, 102, 66, 30)
-        self.map_cards = [pygame.Rect(86 + (index % 3) * 268,
-                                     154 + (index // 3) * 218, 252, 202)
+        self.map_panel = pygame.Rect(40, 14, 880, 692)
+        self.map_close_button = pygame.Rect(828, 30, 66, 30)
+        self.map_cards = [pygame.Rect(62 + (index % 3) * 284,
+                                     117 + (index // 3) * 194, 264, 166)
                           for index in range(len(self.maps))]
         self.map_previews = [self.make_map_preview(definition) for definition in self.maps]
         self.run_result = None
         self.result_message = None
         self.mode = "human"
+        self.records = AttemptRecords(record_path)
+        self.attempt_started = False
+        self.attempt_recorded = False
+        self.driving_seconds = 0.0
         self.mode_button = pygame.Rect(600, 24, 140, 30)
         self.ai_phase = "ready"
         self.ai_paused = False
@@ -98,36 +105,64 @@ class ParkingSimulator:
         project = self.map_projection(rect)
         pygame.draw.rect(surface, MAP_BACKGROUND, rect)
         pygame.draw.rect(surface, MAP_BORDER, rect, 1)
+        scale = rect.width / MAP_WIDTH_M
+        line_width = max(1, round(scale * 0.1))
+        for marking in scenario.definition.decorations:
+            corners = [project(*point) for point in marking.corners()]
+            if marking.kind == "stall":
+                pygame.draw.polygon(surface, (215, 217, 219), corners, line_width)
+            else:
+                pygame.draw.polygon(surface, (230, 195, 95) if marking.kind == "loading"
+                                    else (218, 220, 222), corners)
         for obstacle in scenario.definition.obstacles:
-            corners = [project(*point) for point in obstacle.corners()]
-            pygame.draw.polygon(surface, (185, 189, 193), corners)
-            pygame.draw.polygon(surface, (105, 110, 115), corners, 1)
+            self.draw_obstacle(surface, project, obstacle, line_width)
         spot = scenario.parking
         if spot:
             corners = [project(*point) for point in spot.corners()]
-            pygame.draw.polygon(surface, (239, 249, 241), corners)
-            pygame.draw.polygon(surface, (62, 150, 86), corners, 2)
-            # Arrow marks the intended truck heading, without coordinate labels.
-            def spot_point(forward, left):
-                return project(
-                    spot.x + forward * cos(spot.heading) - left * sin(spot.heading),
-                    spot.y + forward * sin(spot.heading) + left * cos(spot.heading),
-                )
-            pygame.draw.line(surface, (62, 150, 86),
-                             spot_point(-1, 0), spot_point(1, 0), 2)
-            pygame.draw.lines(surface, (62, 150, 86), False,
-                              [spot_point(0.4, 0.45), spot_point(1, 0),
-                               spot_point(0.4, -0.45)], 2)
+            pygame.draw.polygon(surface, (255, 255, 255), corners, max(1, round(scale * 0.15)))
+
+    @staticmethod
+    def draw_obstacle(surface, project, obstacle, line_width):
+        def point(x, y):
+            return project(obstacle.x + x * cos(obstacle.heading) - y * sin(obstacle.heading),
+                           obstacle.y + x * sin(obstacle.heading) + y * cos(obstacle.heading))
+        def box(length, width, color, outline=0):
+            pygame.draw.polygon(surface, color,
+                                [point(x, y) for x, y in ((-length/2, -width/2),
+                                 (length/2, -width/2), (length/2, width/2), (-length/2, width/2))], outline)
+        kind = obstacle.kind
+        length, width = obstacle.length, obstacle.width
+        if kind.startswith("car_"):
+            colors = {"car_blue": (65, 115, 150), "car_red": (155, 65, 61),
+                      "car_silver": (164, 172, 179)}
+            box(length, width, colors.get(kind, (110, 130, 145)))
+            box(length, width, (22, 26, 29), line_width)
+            for x in (-length * 0.24, length * 0.24):
+                pygame.draw.line(surface, (30, 49, 60), point(x, -width*.38),
+                                 point(x, width*.38), max(1, line_width*2))
+        elif kind == "island":
+            box(length, width, (183, 182, 172))
+            box(max(.1, length-.5), max(.1, width-.5), (86, 114, 75))
+        elif kind == "sidewalk":
+            box(length, width, (177, 177, 169))
+            box(length, width, (222, 219, 206), line_width)
+        else:
+            box(length, width, (151, 91, 62) if kind == "crate" else (122, 118, 111))
+            box(length, width, (200, 151, 113) if kind == "crate" else (176, 172, 160), line_width)
+            for fraction in (-.3, 0, .3):
+                pygame.draw.line(surface, (94, 65, 49) if kind == "crate" else (143, 139, 130),
+                                 point(length*fraction, -width*.43),
+                                 point(length*fraction, width*.43), line_width)
 
     def draw_map(self):
         self.draw_scenario(self.screen, self.map_rect, self.scenario)
 
     def make_map_preview(self, definition):
-        preview = pygame.Surface((232, 145))
+        preview = pygame.Surface((192, 120))
         rect = preview.get_rect()
         self.draw_scenario(preview, rect, create_scenario(definition, self.truck.config))
         project = self.map_projection(rect)
-        truck = Truck(self.truck.config)
+        truck = starting_truck(definition, self.truck.config)
         pygame.draw.polygon(preview, (62, 132, 190),
                             [project(*point) for point in truck_footprint(truck)])
         front = truck.config.length - truck.config.rear_overhang
@@ -185,6 +220,7 @@ class ParkingSimulator:
             f"Steering: {degrees(truck.steering):+.0f} deg"
         )
         self.screen.blit(self.font.render(status, True, (70, 70, 70)), (80, 70))
+        self.draw_timers()
         if self.mode == "ai":
             expanded = self.planner.expanded if self.planner else 0
             if self.ai_phase == "ready":
@@ -199,14 +235,44 @@ class ParkingSimulator:
             if self.ai_paused:
                 ai_status = "PAUSED - " + ai_status
             self.screen.blit(self.font.render(ai_status, True, (58, 102, 138)), (80, 94))
+        else:
+            timer_hint = "Timer starts on first drive. Paused while selecting maps or away from the window."
+            self.screen.blit(self.small_font.render(timer_hint, True, (100, 100, 100)), (80, 94))
         controls = ("Enter: start / retry AI    Space: pause / resume    R: reset    F2: Human / AI"
                     if self.mode == "ai" else
                     "W / Up: forward    S / Down: reverse    A D / Left Right: steer    Space: brake    R: reset")
-        self.screen.blit(self.font.render(controls, True, (70, 70, 70)), (80, 640))
+        self.screen.blit(self.font.render(controls, True, (70, 70, 70)), (80, 654))
         hint = ("Blue: actual truck. Orange: search preview. Map changes cancel the current search. Esc: quit."
                 if self.mode == "ai" else
                 "Release steering to straighten. Opposite direction brakes first. F2: AI mode. Esc: quit.")
-        self.screen.blit(self.font.render(hint, True, (100, 100, 100)), (80, 665))
+        if self.records.error:
+            hint = "Could not save timing records. Times remain available for this session."
+        self.screen.blit(self.font.render(hint, True, (100, 100, 100)), (80, 680))
+
+    @property
+    def planning_seconds(self):
+        return self.planner.compute_seconds if self.mode == "ai" and self.planner else 0.0
+
+    def draw_timers(self):
+        key = comparison_key(self.scenario, self.truck.config)
+        human = self.records.latest_success(key, "human")
+        ai = self.records.latest_success(key, "ai")
+        for mode, saved, x in (("human", human, 80), ("ai", ai, 355)):
+            if self.mode == mode:
+                label = f"{mode.title()}: {self.driving_seconds:.2f} s"
+                label += "  (" + (self.run_result or ("running" if self.attempt_started else "ready")) + ")"
+            else:
+                label = f"{mode.title()}: {saved['driving_seconds']:.2f} s (saved)" if saved else f"{mode.title()}: --"
+            self.screen.blit(self.font.render(label, True, (43, 86, 119) if mode == "ai" else (55, 65, 75)), (x, 619))
+        planning = self.planning_seconds if self.mode == "ai" else (ai['planning_seconds'] if ai else 0.0)
+        label = f"AI planning: {planning:.2f} s"
+        self.screen.blit(self.font.render(label, True, (80, 95, 108)), (650, 619))
+        if human and ai:
+            difference = ai['driving_seconds'] - human['driving_seconds']
+            comparison = f"Last successful parks: AI {abs(difference):.2f} s {'slower' if difference > 0 else 'faster'} driving"
+        else:
+            comparison = "Comparing driving time on this map. AI planning is recorded separately."
+        self.screen.blit(self.small_font.render(comparison, True, (95, 105, 115)), (80, 639))
 
     def draw_map_controls(self):
         def button(rect, label):
@@ -226,8 +292,12 @@ class ParkingSimulator:
             self.screen.blit(shade, (0, 0))
             pygame.draw.rect(self.screen, (246, 248, 250), self.map_panel, border_radius=12)
             title = self.panel_font.render("Select a map", True, (35, 45, 55))
-            self.screen.blit(title, (86, 110))
+            self.screen.blit(title, (62, 35))
+            subtitle = "Fixed parking bays. Select a map to start a fresh attempt."
+            self.screen.blit(self.font.render(subtitle, True, (80, 95, 108)), (62, 70))
             button(self.map_close_button, "Close")
+            for row, label in enumerate(("1  BASIC / OPEN LOTS", "2  BUILDINGS / SHIPPING CRATES", "3  REALISTIC PARKING LOTS")):
+                self.screen.blit(self.small_font.render(label, True, (70, 90, 106)), (62, 97 + row*194))
             for index, (definition, rect, preview) in enumerate(
                     zip(self.maps, self.map_cards, self.map_previews)):
                 focused = index == self.menu_selection
@@ -236,28 +306,27 @@ class ParkingSimulator:
                                  rect, border_radius=6)
                 pygame.draw.rect(self.screen, (62, 132, 190) if focused else (190, 199, 207),
                                  rect, 2 if focused else 1, border_radius=6)
-                label = self.font.render(definition.name, True, (35, 45, 55))
+                label = self.font.render(definition.name + ("  *" if active else ""), True, (35, 45, 55))
                 self.screen.blit(label, (rect.x + 12, rect.y + 12))
-                self.screen.blit(preview, (rect.x + 10, rect.y + 36))
-                detail = "Free driving" if definition.parking is None else "Fixed parking bay"
-                if active:
-                    detail += "  |  Current map"
-                self.screen.blit(self.font.render(detail, True, (80, 100, 116)),
-                                 (rect.x + 12, rect.y + 185))
-            legend = "Blue: truck   Green: parking   Gray: obstacles"
-            self.screen.blit(self.font.render(legend, True, (80, 95, 108)), (86, 592))
-            hint = "Click a preview or use arrow keys + Enter. Esc: close."
-            self.screen.blit(self.font.render(hint, True, (80, 95, 108)), (86, 613))
+                self.screen.blit(preview, (rect.x + 36, rect.y + 34))
+            hint = "White: target bay   Blue: truck   * Current map     Click or arrows + Enter to select. Esc: close."
+            self.screen.blit(self.small_font.render(hint, True, (80, 95, 108)), (62, 685))
 
     def select_map(self, index):
         scenario = create_scenario(self.maps[index], self.truck.config)
+        self.abandon_attempt()
         self.map_index = index
         self.scenario = scenario
         self.map_menu_open = False
         self.reset_truck()
 
     def reset_truck(self):
+        self.abandon_attempt()
         self.truck.reset()
+        self.truck.x, self.truck.y, self.truck.heading = self.scenario.definition.start
+        self.driving_seconds = 0.0
+        self.attempt_started = False
+        self.attempt_recorded = False
         self.accumulator = 0.0
         self.run_result = None
         self.result_message = None
@@ -273,15 +342,28 @@ class ParkingSimulator:
     def set_mode(self, mode):
         if mode not in ("human", "ai"):
             raise ValueError("Mode must be human or ai")
+        self.abandon_attempt()
         self.mode = mode
         self.map_menu_open = False
         self.browser_keys.clear()
         self.reset_truck()
 
+    def save_attempt(self, result):
+        if self.attempt_recorded:
+            return
+        self.records.record(self.scenario, self.truck.config, self.mode, result,
+                            self.driving_seconds, self.planning_seconds)
+        self.attempt_recorded = True
+
+    def abandon_attempt(self):
+        if self.attempt_started and not self.attempt_recorded:
+            self.save_attempt("aborted")
+
     def start_ai(self):
         if self.mode != "ai" or self.scenario.parking is None:
             return
         self.planner = HybridAStar(self.truck, self.scenario)
+        self.attempt_started = True
         self.ai_phase = "searching"
         self.ai_paused = False
         self.preview_truck = copy_truck(self.truck)
@@ -338,6 +420,9 @@ class ParkingSimulator:
                     return
 
     def finish_run(self, result, message=None):
+        if self.run_result is not None:
+            return
+        self.save_attempt(result)
         self.run_result = result
         self.result_message = message
         self.truck.speed = 0.0
@@ -363,7 +448,10 @@ class ParkingSimulator:
                                          if success else "You hit an object or the map boundary.")
         for text, y in (
             (message, panel.top + 105),
-            ("Press Enter to continue or R to reset.", panel.top + 150),
+            (f"Driving: {self.driving_seconds:.2f} s" +
+             (f"   |   AI planning: {self.planning_seconds:.2f} s" if self.mode == "ai" else
+              "   |   " + ("Session time only" if self.records.error else "Time recorded")), panel.top + 136),
+            ("Press Enter to continue or R to reset.", panel.top + 170),
         ):
             label = self.font.render(text, True, (65, 65, 65))
             self.screen.blit(label, label.get_rect(center=(panel.centerx, y)))
@@ -457,10 +545,14 @@ class ParkingSimulator:
         if self.scenario.is_parked(self.truck):
             self.finish_run("success")
             return
+        if self.mode == "human" and throttle and not brake:
+            self.attempt_started = True
         # Cap stalled frames to avoid a large jump after dragging the window.
         self.accumulator += min(elapsed, 0.25)
         # Tolerate rounding at an exact step boundary (e.g. a 144 Hz display).
         while self.accumulator + 1e-12 >= SIMULATION_DT:
+            if self.attempt_started:
+                self.driving_seconds += SIMULATION_DT
             if advance_truck(self.truck, self.scenario, SIMULATION_DT, throttle, steering, brake):
                 self.finish_run("failure")
                 return
@@ -497,6 +589,7 @@ class ParkingSimulator:
                         self.advance_simulation(elapsed, throttle, steering, held(pygame.K_SPACE))
                 self.draw()
         finally:
+            self.abandon_attempt()
             pygame.quit()
             if self.browser_view is not None:
                 self.browser_view.close()

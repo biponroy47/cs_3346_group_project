@@ -22,6 +22,7 @@ class Rectangle:
     length: float
     width: float
     heading: float = 0.0
+    kind: str = "building"
 
     def __post_init__(self):
         if self.length <= 0 or self.width <= 0:
@@ -84,6 +85,8 @@ class MapDefinition:
     name: str
     obstacles: tuple[Rectangle, ...]
     parking: Rectangle | None = None
+    decorations: tuple[Rectangle, ...] = ()
+    start: tuple[float, float, float] = (-2.5, 0.0, 0.0)
 
 
 @dataclass(frozen=True)
@@ -118,7 +121,7 @@ def load_map_definitions(path=None):
 
     def rectangle(data):
         return Rectangle(data["x"], data["y"], data["length"], data["width"],
-                         radians(data.get("heading_degrees", 0)))
+                         radians(data.get("heading_degrees", 0)), data.get("kind", "building"))
 
     definitions = []
     for data in json.loads(path.read_text()):
@@ -127,13 +130,23 @@ def load_map_definitions(path=None):
             name=data["name"],
             obstacles=tuple(rectangle(item) for item in data.get("obstacles", [])),
             parking=rectangle(data["parking"]) if data.get("parking") else None,
+            decorations=tuple(rectangle(item) for item in data.get("decorations", [])),
+            start=(data.get("start", {}).get("x", -2.5),
+                   data.get("start", {}).get("y", 0.0),
+                   radians(data.get("start", {}).get("heading_degrees", 0))),
         ))
     return tuple(definitions)
 
 
+def starting_truck(definition, truck_config=None):
+    truck = Truck() if truck_config is None else Truck(truck_config)
+    truck.x, truck.y, truck.heading = definition.start
+    return truck
+
+
 def create_scenario(definition, truck_config=None):
     """Load the map's fixed bay and validate its geometry and truck start."""
-    truck = Truck() if truck_config is None else Truck(truck_config)
+    truck = starting_truck(definition, truck_config)
     scenario = Scenario(definition, definition.parking)
     spawn = truck_footprint(truck)
     if not scenario.is_clear(spawn):

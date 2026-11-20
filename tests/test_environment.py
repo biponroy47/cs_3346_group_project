@@ -5,7 +5,7 @@ import unittest
 
 from environment import (
     MAP_WIDTH_M, MapDefinition, Rectangle, Scenario, advance_truck, create_scenario,
-    load_map_definitions, polygons_overlap, truck_footprint,
+    load_map_definitions, polygons_overlap, truck_footprint, starting_truck,
 )
 from vehicle import Truck
 
@@ -52,15 +52,28 @@ class ScenarioTests(unittest.TestCase):
         self.assertFalse(scenario.is_parked(Truck()))
 
     def test_all_map_starts_and_parking_spots_are_clear(self):
-        truck = Truck()
-        spawn = truck_footprint(truck)
         for definition in load_map_definitions():
             with self.subTest(map=definition.id):
+                spawn = truck_footprint(starting_truck(definition))
                 scenario = create_scenario(definition)
                 self.assertTrue(scenario.is_clear(spawn))
                 if scenario.parking:
                     self.assertTrue(scenario.is_clear(scenario.parking.corners()))
                     self.assertFalse(polygons_overlap(spawn, scenario.parking.corners()))
+
+    def test_realistic_maps_block_cars_curbs_and_islands_but_allow_paint(self):
+        definitions = load_map_definitions()
+        self.assertEqual(len(definitions), 9)
+        self.assertTrue(all(not item.obstacles for item in definitions[:3]))
+        for definition in definitions[6:]:
+            scenario = create_scenario(definition)
+            kinds = {item.kind for item in definition.obstacles}
+            self.assertIn("sidewalk", kinds)
+            self.assertIn("island", kinds)
+            self.assertTrue(any(kind.startswith("car_") for kind in kinds))
+            for obstacle in definition.obstacles:
+                self.assertFalse(scenario.is_clear(Rectangle(obstacle.x, obstacle.y, .1, .1).corners()))
+            self.assertTrue(scenario.is_clear(Rectangle(0, -2.8, .1, .1).corners()))
 
     def test_parking_bays_are_fixed_in_map_data_across_reloads(self):
         for first, reloaded in zip(load_map_definitions(), load_map_definitions()):

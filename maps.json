@@ -1,47 +1,800 @@
 [
   {
     "id": "empty",
-    "name": "Empty map",
+    "name": "Free practice",
     "obstacles": []
   },
   {
     "id": "open_east",
-    "name": "Open lot - east parking",
+    "name": "East bay",
     "obstacles": [],
-    "parking": {"x": 12, "y": 6, "length": 10, "width": 4, "heading_degrees": 0}
+    "parking": {
+      "x": 12,
+      "y": 6,
+      "length": 10,
+      "width": 4,
+      "heading_degrees": 0
+    }
   },
   {
     "id": "open_north",
-    "name": "Open lot - north parking",
+    "name": "North bay",
     "obstacles": [],
-    "parking": {"x": -10, "y": 5, "length": 10, "width": 4, "heading_degrees": 90}
+    "parking": {
+      "x": -10,
+      "y": 5,
+      "length": 10,
+      "width": 4,
+      "heading_degrees": 90
+    }
   },
   {
     "id": "courtyard",
-    "name": "Courtyard",
-    "parking": {"x": -10, "y": -9, "length": 10, "width": 4, "heading_degrees": 0},
+    "name": "Building courtyard",
+    "parking": {
+      "x": -10,
+      "y": -9,
+      "length": 10,
+      "width": 4,
+      "heading_degrees": 0
+    },
     "obstacles": [
-      {"x": -13, "y": 7, "length": 8, "width": 6},
-      {"x": 12, "y": -7, "length": 10, "width": 5}
+      {
+        "x": -13,
+        "y": 7,
+        "length": 8,
+        "width": 6,
+        "kind": "building"
+      },
+      {
+        "x": 12,
+        "y": -7,
+        "length": 10,
+        "width": 5,
+        "kind": "crate"
+      }
     ]
   },
   {
     "id": "warehouses",
-    "name": "Warehouses",
-    "parking": {"x": 3, "y": 5, "length": 10, "width": 4, "heading_degrees": 0},
+    "name": "Warehouse aisle",
+    "parking": {
+      "x": 3,
+      "y": 5,
+      "length": 10,
+      "width": 4,
+      "heading_degrees": 0
+    },
     "obstacles": [
-      {"x": -12, "y": 0, "length": 6, "width": 13},
-      {"x": 12, "y": 0, "length": 6, "width": 13}
+      {
+        "x": -12,
+        "y": 0,
+        "length": 6,
+        "width": 13,
+        "kind": "building"
+      },
+      {
+        "x": 12,
+        "y": 0,
+        "length": 6,
+        "width": 13,
+        "kind": "building"
+      }
     ]
   },
   {
     "id": "loading_yard",
-    "name": "Loading yard",
-    "parking": {"x": -11, "y": 0, "length": 10, "width": 4, "heading_degrees": 0},
+    "name": "Shipping yard",
+    "parking": {
+      "x": -11,
+      "y": 0,
+      "length": 10,
+      "width": 4,
+      "heading_degrees": 0
+    },
     "obstacles": [
-      {"x": -13, "y": 7, "length": 8, "width": 5},
-      {"x": 12, "y": 7, "length": 9, "width": 5},
-      {"x": -10, "y": -7, "length": 7, "width": 5}
+      {
+        "x": -13,
+        "y": 7,
+        "length": 8,
+        "width": 5,
+        "kind": "crate"
+      },
+      {
+        "x": 12,
+        "y": 7,
+        "length": 9,
+        "width": 5,
+        "kind": "crate"
+      },
+      {
+        "x": -10,
+        "y": -7,
+        "length": 7,
+        "width": 5,
+        "kind": "crate"
+      }
+    ]
+  },
+  {
+    "id": "retail_entry",
+    "name": "Retail lot entrance",
+    "start": {
+      "x": -13,
+      "y": 0
+    },
+    "parking": {
+      "x": 11,
+      "y": 0,
+      "length": 10,
+      "width": 4,
+      "heading_degrees": 0
+    },
+    "obstacles": [
+      {
+        "x": 0,
+        "y": 11.8,
+        "length": 40,
+        "width": 1.4,
+        "kind": "sidewalk",
+        "heading_degrees": 0
+      },
+      {
+        "x": 0,
+        "y": -11.8,
+        "length": 40,
+        "width": 1.4,
+        "kind": "sidewalk",
+        "heading_degrees": 0
+      },
+      {
+        "x": -15,
+        "y": 8,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": -9,
+        "y": 8,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": -3,
+        "y": 8,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_silver",
+        "heading_degrees": 90
+      },
+      {
+        "x": 3,
+        "y": 8,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": 9,
+        "y": 8,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": 15,
+        "y": 8,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_silver",
+        "heading_degrees": 90
+      },
+      {
+        "x": -14,
+        "y": -8,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": -8,
+        "y": -8,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": 8,
+        "y": -8,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_silver",
+        "heading_degrees": 90
+      },
+      {
+        "x": 14,
+        "y": -8,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": 0,
+        "y": -8,
+        "length": 6,
+        "width": 2.2,
+        "kind": "island",
+        "heading_degrees": 0
+      }
+    ],
+    "decorations": [
+      {
+        "x": -15,
+        "y": 8,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -9,
+        "y": 8,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -3,
+        "y": 8,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 3,
+        "y": 8,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 9,
+        "y": 8,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 15,
+        "y": 8,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -14,
+        "y": -8,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -8,
+        "y": -8,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 8,
+        "y": -8,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 14,
+        "y": -8,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -17,
+        "y": -2.8,
+        "length": 2,
+        "width": 0.12,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -12,
+        "y": -2.8,
+        "length": 2,
+        "width": 0.12,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -7,
+        "y": -2.8,
+        "length": 2,
+        "width": 0.12,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -2,
+        "y": -2.8,
+        "length": 2,
+        "width": 0.12,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 3,
+        "y": -2.8,
+        "length": 2,
+        "width": 0.12,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 8,
+        "y": -2.8,
+        "length": 2,
+        "width": 0.12,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 13,
+        "y": -2.8,
+        "length": 2,
+        "width": 0.12,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -16,
+        "y": 4.5,
+        "length": 0.18,
+        "width": 4,
+        "kind": "lane",
+        "heading_degrees": 0
+      }
+    ]
+  },
+  {
+    "id": "divided_lot",
+    "name": "Divided parking lot",
+    "parking": {
+      "x": 12,
+      "y": 6,
+      "length": 10,
+      "width": 4,
+      "heading_degrees": 0
+    },
+    "obstacles": [
+      {
+        "x": 0,
+        "y": 11.8,
+        "length": 40,
+        "width": 1.4,
+        "kind": "sidewalk",
+        "heading_degrees": 0
+      },
+      {
+        "x": 0,
+        "y": -11.8,
+        "length": 40,
+        "width": 1.4,
+        "kind": "sidewalk",
+        "heading_degrees": 0
+      },
+      {
+        "x": -15,
+        "y": -8,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": -9,
+        "y": -8,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": -3,
+        "y": -8,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_silver",
+        "heading_degrees": 90
+      },
+      {
+        "x": 3,
+        "y": -8,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": 9,
+        "y": -8,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": 15,
+        "y": -8,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_silver",
+        "heading_degrees": 90
+      },
+      {
+        "x": -12,
+        "y": 6,
+        "length": 8,
+        "width": 2.5,
+        "kind": "island",
+        "heading_degrees": 0
+      },
+      {
+        "x": -2,
+        "y": 9,
+        "length": 4,
+        "width": 2,
+        "kind": "island",
+        "heading_degrees": 0
+      }
+    ],
+    "decorations": [
+      {
+        "x": -15,
+        "y": -8,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -9,
+        "y": -8,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -3,
+        "y": -8,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 3,
+        "y": -8,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 9,
+        "y": -8,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 15,
+        "y": -8,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -17,
+        "y": -2.8,
+        "length": 2,
+        "width": 0.12,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -12,
+        "y": -2.8,
+        "length": 2,
+        "width": 0.12,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -7,
+        "y": -2.8,
+        "length": 2,
+        "width": 0.12,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -2,
+        "y": -2.8,
+        "length": 2,
+        "width": 0.12,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 3,
+        "y": -2.8,
+        "length": 2,
+        "width": 0.12,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 8,
+        "y": -2.8,
+        "length": 2,
+        "width": 0.12,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 13,
+        "y": -2.8,
+        "length": 2,
+        "width": 0.12,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -18,
+        "y": 1,
+        "length": 2.5,
+        "width": 0.35,
+        "kind": "crosswalk",
+        "heading_degrees": 0
+      },
+      {
+        "x": -18,
+        "y": 2,
+        "length": 2.5,
+        "width": 0.35,
+        "kind": "crosswalk",
+        "heading_degrees": 0
+      },
+      {
+        "x": -18,
+        "y": 3,
+        "length": 2.5,
+        "width": 0.35,
+        "kind": "crosswalk",
+        "heading_degrees": 0
+      }
+    ]
+  },
+  {
+    "id": "service_dock",
+    "name": "Service loading dock",
+    "parking": {
+      "x": -11,
+      "y": 0,
+      "length": 10,
+      "width": 4,
+      "heading_degrees": 0
+    },
+    "obstacles": [
+      {
+        "x": 0,
+        "y": 11.8,
+        "length": 40,
+        "width": 1.4,
+        "kind": "sidewalk",
+        "heading_degrees": 0
+      },
+      {
+        "x": 0,
+        "y": -11.8,
+        "length": 40,
+        "width": 1.4,
+        "kind": "sidewalk",
+        "heading_degrees": 0
+      },
+      {
+        "x": 11,
+        "y": 8,
+        "length": 12,
+        "width": 6,
+        "kind": "building",
+        "heading_degrees": 0
+      },
+      {
+        "x": -12,
+        "y": 7,
+        "length": 6,
+        "width": 3,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": 0,
+        "y": -8,
+        "length": 8,
+        "width": 2,
+        "kind": "island",
+        "heading_degrees": 0
+      },
+      {
+        "x": -14,
+        "y": -8,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": -8,
+        "y": -8,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": 10,
+        "y": -8,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_silver",
+        "heading_degrees": 90
+      },
+      {
+        "x": 16,
+        "y": -8,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      }
+    ],
+    "decorations": [
+      {
+        "x": -14,
+        "y": -8,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -8,
+        "y": -8,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 10,
+        "y": -8,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 16,
+        "y": -8,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -17.5,
+        "y": 0,
+        "length": 0.25,
+        "width": 5,
+        "kind": "loading",
+        "heading_degrees": 0
+      },
+      {
+        "x": 3,
+        "y": 7,
+        "length": 0.18,
+        "width": 6,
+        "kind": "loading",
+        "heading_degrees": 0
+      },
+      {
+        "x": -17,
+        "y": -2.8,
+        "length": 2,
+        "width": 0.12,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -12,
+        "y": -2.8,
+        "length": 2,
+        "width": 0.12,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -7,
+        "y": -2.8,
+        "length": 2,
+        "width": 0.12,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -2,
+        "y": -2.8,
+        "length": 2,
+        "width": 0.12,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 3,
+        "y": -2.8,
+        "length": 2,
+        "width": 0.12,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 8,
+        "y": -2.8,
+        "length": 2,
+        "width": 0.12,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 13,
+        "y": -2.8,
+        "length": 2,
+        "width": 0.12,
+        "kind": "lane",
+        "heading_degrees": 0
+      }
     ]
   }
 ]

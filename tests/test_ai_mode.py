@@ -13,7 +13,7 @@ from planner import snapshot
 
 class AIModeTests(unittest.TestCase):
     def setUp(self):
-        self.app = ParkingSimulator()
+        self.app = ParkingSimulator(record_path=None)
         self.addCleanup(pygame.quit)
         self.app.select_map(1)
 
