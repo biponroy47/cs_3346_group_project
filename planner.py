@@ -8,13 +8,60 @@ This bounded, weighted search does not claim optimality or completeness.
 from collections import deque
 from dataclasses import dataclass
 import heapq
-from math import atan2, cos, hypot, pi, sin
+from math import atan2, cos, hypot, pi, sin, ceil, floor, sqrt
 from time import perf_counter
 
 from vehicle import Truck
 
 
 SIMULATION_DT = 1 / 120
+
+
+class GoalGuide:
+    """Obstacle-aware 2D guidance; actual truck rollouts still check full geometry."""
+
+    def __init__(self, scenario, config):
+        self.distances = {}
+        self.bounds = (ceil(-scenario.definition.width/2), floor(scenario.definition.width/2),
+                       ceil(-scenario.definition.height/2), floor(scenario.definition.height/2))
+        margin = config.width/2 + 0.3
+        # Cache each obstacle's local transform for occupancy sampling.
+        obstacles = [(r.x, r.y, cos(r.heading), sin(r.heading), r.length/2+margin, r.width/2+margin)
+                     for r in scenario.definition.obstacles]
+        xmin, xmax, ymin, ymax = self.bounds
+        blocked = set()
+        for x in range(xmin, xmax+1):
+            for y in range(ymin, ymax+1):
+                if (abs(x) > scenario.definition.width/2-margin
+                        or abs(y) > scenario.definition.height/2-margin
+                        or any(abs((x-ox)*c+(y-oy)*s) <= length
+                               and abs(-(x-ox)*s+(y-oy)*c) <= width
+                               for ox,oy,c,s,length,width in obstacles)):
+                    blocked.add((x,y))
+        goal = (round(scenario.parking.x), round(scenario.parking.y))
+        self.distances[goal] = 0.0
+        queue = [(0.0, *goal)]
+        while queue:
+            cost, x, y = heapq.heappop(queue)
+            if cost != self.distances[(x,y)]:
+                continue
+            for dx,dy in ((-1,0),(1,0),(0,-1),(0,1),(-1,-1),(-1,1),(1,-1),(1,1)):
+                nx,ny = x+dx,y+dy
+                if not (xmin <= nx <= xmax and ymin <= ny <= ymax) or (nx,ny) in blocked:
+                    continue
+                if dx and dy and ((x+dx,y) in blocked or (x,y+dy) in blocked):
+                    continue
+                following = cost + (sqrt(2) if dx and dy else 1.0)
+                if following < self.distances.get((nx,ny), float('inf')):
+                    self.distances[(nx,ny)] = following
+                    heapq.heappush(queue, (following,nx,ny))
+
+    def distance(self, x, y, fallback):
+        # Neighbor interpolation lets a valid continuous pose border a blocked grid cell.
+        gx,gy = round(x),round(y)
+        values = [self.distances[(gx+dx,gy+dy)] + hypot(x-gx-dx,y-gy-dy)
+                  for dx in (-1,0,1) for dy in (-1,0,1) if (gx+dx,gy+dy) in self.distances]
+        return max(fallback, min(values)) if values else fallback+15.0
 
 
 def snapshot(truck):
@@ -80,8 +127,10 @@ class HybridAStar:
         self.message = ""
         self.expanded = 0
         self.compute_seconds = 0.0
+        self.guide = None
         self.actions = []
         self.new_edges = deque(maxlen=2000)
+        self.rejected_poses = deque()
         self.nodes = [SearchNode(snapshot(truck), 0.0, None, None, 0)]
         self.best_index = 0
         self.best_heuristic = self.heuristic(self.nodes[0].state)
@@ -103,7 +152,9 @@ class HybridAStar:
         spot = self.scenario.parking
         # Either heading along the bay can satisfy the user's containment rule.
         angle = abs((heading - spot.heading + pi / 2) % pi - pi / 2)
-        return hypot(center_x - spot.x, center_y - spot.y) + 2.0 * max(0.0, angle - 0.15)
+        distance = hypot(center_x - spot.x, center_y - spot.y)
+        route_distance = self.guide.distance(center_x, center_y, distance) if self.guide else distance
+        return route_distance + 8.0 * max(0.0, 1-distance/20) * max(0.0, angle-0.1)
 
     def path_to(self, index=None):
         index = self.best_index if index is None else index
@@ -162,6 +213,7 @@ class HybridAStar:
                 (-cfg.rear_overhang - 0.08, cfg.width / 2 + 0.08),
             ))
             if not self.scenario.is_clear(footprint):
+                self.rejected_poses.append(world)
                 return None
             points.append(world[:2])
             parked = self.scenario.is_parked(self.scratch)
@@ -179,6 +231,10 @@ class HybridAStar:
         started = perf_counter()
         deadline = started + budget_seconds
         try:
+            if self.guide is None:
+                self.guide = GoalGuide(self.scenario, self.config)
+                self.best_heuristic = self.heuristic(self.nodes[0].state)
+                self.frontier = [(self.best_heuristic, 0)]
             while self.frontier and perf_counter() < deadline:
                 if self.expanded >= self.max_nodes or self.compute_seconds + perf_counter() - started >= self.max_seconds:
                     self.status = "failed"

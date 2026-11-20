@@ -48,7 +48,7 @@ class ScenarioTests(unittest.TestCase):
         self.assertTrue(exact_fit.is_parked(truck))
 
     def test_empty_map_cannot_trigger_parking_success(self):
-        scenario = create_scenario(load_map_definitions()[0])
+        scenario = create_scenario(MapDefinition("empty", "Empty fixture", ()))
         self.assertFalse(scenario.is_parked(Truck()))
 
     def test_all_map_starts_and_parking_spots_are_clear(self):
@@ -63,9 +63,9 @@ class ScenarioTests(unittest.TestCase):
 
     def test_realistic_maps_block_cars_curbs_and_islands_but_allow_paint(self):
         definitions = load_map_definitions()
-        self.assertEqual(len(definitions), 9)
-        self.assertTrue(all(not item.obstacles for item in definitions[:3]))
-        for definition in definitions[6:]:
+        self.assertEqual(len(definitions), 18)
+        self.assertTrue(all(item.parking is not None for item in definitions))
+        for definition in (item for item in definitions if item.category == "Parking lot"):
             scenario = create_scenario(definition)
             kinds = {item.kind for item in definition.obstacles}
             self.assertIn("sidewalk", kinds)
@@ -73,7 +73,7 @@ class ScenarioTests(unittest.TestCase):
             self.assertTrue(any(kind.startswith("car_") for kind in kinds))
             for obstacle in definition.obstacles:
                 self.assertFalse(scenario.is_clear(Rectangle(obstacle.x, obstacle.y, .1, .1).corners()))
-            self.assertTrue(scenario.is_clear(Rectangle(0, -2.8, .1, .1).corners()))
+            self.assertTrue(scenario.is_clear(truck_footprint(starting_truck(definition))))
 
     def test_parking_bays_are_fixed_in_map_data_across_reloads(self):
         for first, reloaded in zip(load_map_definitions(), load_map_definitions()):
@@ -109,7 +109,7 @@ class ScenarioTests(unittest.TestCase):
 
     def test_map_edge_blocks_whole_body(self):
         truck = Truck()
-        scenario = create_scenario(load_map_definitions()[0])
+        scenario = create_scenario(MapDefinition("empty", "Empty fixture", ()))
         collisions = 0
         for _ in range(1200):
             collisions += advance_truck(truck, scenario, DT, 1, 0, False)

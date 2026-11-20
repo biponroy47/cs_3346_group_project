@@ -4,6 +4,7 @@ from dataclasses import asdict
 from datetime import datetime, timezone
 import hashlib
 import json
+from math import isfinite
 from pathlib import Path
 
 
@@ -11,7 +12,11 @@ DEFAULT_RECORD_PATH = Path(__file__).with_name('runs') / 'attempts.jsonl'
 
 
 def comparison_key(scenario, config):
-    payload = {'map': asdict(scenario.definition), 'parking': asdict(scenario.parking) if scenario.parking else None,
+    definition = asdict(scenario.definition)
+    definition.pop('category', None)  # Presentation metadata must not invalidate existing best times.
+    definition.pop('difficulty', None)
+    definition.pop('briefing', None)
+    payload = {'map': definition, 'parking': asdict(scenario.parking) if scenario.parking else None,
                'vehicle': asdict(config)}
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
 
@@ -22,6 +27,7 @@ class AttemptRecords:
     def __init__(self, path=DEFAULT_RECORD_PATH):
         self.path = Path(path) if path is not None else None
         self.attempts = []
+        self._best = {}
         self.error = None
         if self.path and self.path.exists():
             try:
@@ -33,6 +39,7 @@ class AttemptRecords:
                                 and isinstance(item.get('driving_seconds'), (float, int))
                                 and isinstance(item.get('comparison_key'), str)):
                             self.attempts.append(item)
+                            self._index_best(item)
                     except (ValueError, AttributeError):
                         continue  # A truncated last line must not hide earlier results.
             except OSError as error:
@@ -42,6 +49,19 @@ class AttemptRecords:
         return next((item for item in reversed(self.attempts)
                      if item['comparison_key'] == key and item['mode'] == mode
                      and item['result'] == 'success'), None)
+
+    def _index_best(self, item):
+        seconds = item['driving_seconds']
+        if item['result'] != 'success' or not isfinite(seconds) or seconds < 0:
+            return
+        key = (item['comparison_key'], item['mode'])
+        previous = self._best.get(key)
+        if previous is None or seconds < previous['driving_seconds']:
+            self._best[key] = item
+
+    def best_success(self, key, mode):
+        """Fastest matching successful drive across all saved sessions."""
+        return self._best.get((key, mode))
 
     def record(self, scenario, config, mode, result, driving_seconds, planning_seconds):
         item = {
@@ -55,6 +75,7 @@ class AttemptRecords:
             'vehicle': asdict(config), 'scenario': asdict(scenario.definition),
         }
         self.attempts.append(item)
+        self._index_best(item)
         if self.path:
             try:
                 self.path.parent.mkdir(parents=True, exist_ok=True)

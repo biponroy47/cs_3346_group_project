@@ -11,6 +11,7 @@ from vehicle import Truck
 
 MAP_WIDTH_M = 40
 MAP_HEIGHT_M = 25
+MAP_CATEGORIES = ("Basic with barriers", "Industrial", "Parking lot")
 
 
 @dataclass(frozen=True)
@@ -87,6 +88,33 @@ class MapDefinition:
     parking: Rectangle | None = None
     decorations: tuple[Rectangle, ...] = ()
     start: tuple[float, float, float] = (-2.5, 0.0, 0.0)
+    category: str = "Basic with barriers"
+    width: float = MAP_WIDTH_M
+    height: float = MAP_HEIGHT_M
+    difficulty: int = 1
+    briefing: str = ""
+
+    def __post_init__(self):
+        if self.width <= 0 or self.height <= 0:
+            raise ValueError("Map dimensions must be positive")
+
+
+def parking_barriers(spot, closed_end="front", clearance=0.4, thickness=0.4):
+    """Three solid walls outside a bay, leaving exactly one short end open."""
+    if closed_end not in ("front", "rear"):
+        raise ValueError("closed_end must be front or rear")
+    c, s = cos(spot.heading), sin(spot.heading)
+    def wall(forward, left, length, width):
+        return Rectangle(spot.x + forward*c - left*s, spot.y + forward*s + left*c,
+                         length, width, spot.heading, "barrier")
+    side = spot.width/2 + clearance + thickness/2
+    end = spot.length/2 + clearance + thickness/2
+    return (
+        wall(0, side, spot.length + 2*(clearance+thickness), thickness),
+        wall(0, -side, spot.length + 2*(clearance+thickness), thickness),
+        wall(end if closed_end == "front" else -end, 0, thickness,
+             spot.width + 2*(clearance+thickness)),
+    )
 
 
 @dataclass(frozen=True)
@@ -99,7 +127,7 @@ class Scenario:
         return tuple(obstacle.corners() for obstacle in self.definition.obstacles)
 
     def is_clear(self, polygon):
-        if any(abs(x) > MAP_WIDTH_M / 2 or abs(y) > MAP_HEIGHT_M / 2
+        if any(abs(x) > self.definition.width / 2 or abs(y) > self.definition.height / 2
                for x, y in polygon):
             return False
         return not any(polygons_overlap(polygon, obstacle)
@@ -125,15 +153,29 @@ def load_map_definitions(path=None):
 
     definitions = []
     for data in json.loads(path.read_text()):
+        category = data.get("category", MAP_CATEGORIES[0])
+        if category not in MAP_CATEGORIES:
+            raise ValueError(f"Unknown map category: {category}")
+        parking = rectangle(data["parking"]) if data.get("parking") else None
+        obstacles = tuple(rectangle(item) for item in data.get("obstacles", []))
+        if data.get("bay_barriers"):
+            if parking is None:
+                raise ValueError("Bay barriers require a parking spot")
+            obstacles += parking_barriers(parking, **data["bay_barriers"])
         definitions.append(MapDefinition(
             id=data["id"],
             name=data["name"],
-            obstacles=tuple(rectangle(item) for item in data.get("obstacles", [])),
-            parking=rectangle(data["parking"]) if data.get("parking") else None,
+            obstacles=obstacles,
+            parking=parking,
             decorations=tuple(rectangle(item) for item in data.get("decorations", [])),
             start=(data.get("start", {}).get("x", -2.5),
                    data.get("start", {}).get("y", 0.0),
                    radians(data.get("start", {}).get("heading_degrees", 0))),
+            category=category,
+            width=data.get("width", MAP_WIDTH_M),
+            height=data.get("height", MAP_HEIGHT_M),
+            difficulty=data.get("difficulty", 1),
+            briefing=data.get("briefing", ""),
         ))
     return tuple(definitions)
 

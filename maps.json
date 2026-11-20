@@ -1,127 +1,15 @@
 [
   {
-    "id": "empty",
-    "name": "Free practice",
-    "obstacles": []
-  },
-  {
-    "id": "open_east",
-    "name": "East bay",
-    "obstacles": [],
-    "parking": {
-      "x": 12,
-      "y": 6,
-      "length": 10,
-      "width": 4,
-      "heading_degrees": 0
-    }
-  },
-  {
-    "id": "open_north",
-    "name": "North bay",
-    "obstacles": [],
-    "parking": {
-      "x": -10,
-      "y": 5,
-      "length": 10,
-      "width": 4,
-      "heading_degrees": 90
-    }
-  },
-  {
-    "id": "courtyard",
-    "name": "Building courtyard",
-    "parking": {
-      "x": -10,
-      "y": -9,
-      "length": 10,
-      "width": 4,
-      "heading_degrees": 0
-    },
-    "obstacles": [
-      {
-        "x": -13,
-        "y": 7,
-        "length": 8,
-        "width": 6,
-        "kind": "building"
-      },
-      {
-        "x": 12,
-        "y": -7,
-        "length": 10,
-        "width": 5,
-        "kind": "crate"
-      }
-    ]
-  },
-  {
-    "id": "warehouses",
-    "name": "Warehouse aisle",
-    "parking": {
-      "x": 3,
-      "y": 5,
-      "length": 10,
-      "width": 4,
-      "heading_degrees": 0
-    },
-    "obstacles": [
-      {
-        "x": -12,
-        "y": 0,
-        "length": 6,
-        "width": 13,
-        "kind": "building"
-      },
-      {
-        "x": 12,
-        "y": 0,
-        "length": 6,
-        "width": 13,
-        "kind": "building"
-      }
-    ]
-  },
-  {
-    "id": "loading_yard",
-    "name": "Shipping yard",
-    "parking": {
-      "x": -11,
-      "y": 0,
-      "length": 10,
-      "width": 4,
-      "heading_degrees": 0
-    },
-    "obstacles": [
-      {
-        "x": -13,
-        "y": 7,
-        "length": 8,
-        "width": 5,
-        "kind": "crate"
-      },
-      {
-        "x": 12,
-        "y": 7,
-        "length": 9,
-        "width": 5,
-        "kind": "crate"
-      },
-      {
-        "x": -10,
-        "y": -7,
-        "length": 7,
-        "width": 5,
-        "kind": "crate"
-      }
-    ]
-  },
-  {
-    "id": "retail_entry",
-    "name": "Retail lot entrance",
+    "id": "barrier_east",
+    "name": "01 | Straight approach",
+    "category": "Basic with barriers",
+    "difficulty": 1,
+    "width": 40,
+    "height": 28,
     "start": {
-      "x": -13,
-      "y": 0
+      "x": -12,
+      "y": 0,
+      "heading_degrees": 0
     },
     "parking": {
       "x": 11,
@@ -130,346 +18,452 @@
       "width": 4,
       "heading_degrees": 0
     },
+    "bay_barriers": {
+      "closed_end": "front"
+    },
+    "obstacles": [],
+    "decorations": [],
+    "briefing": "Start on the approach apron and drive into the open end."
+  },
+  {
+    "id": "barrier_west",
+    "name": "02 | Reverse into bay",
+    "category": "Basic with barriers",
+    "difficulty": 2,
+    "width": 44,
+    "height": 30,
+    "start": {
+      "x": 11,
+      "y": 0,
+      "heading_degrees": 0
+    },
+    "parking": {
+      "x": -12,
+      "y": 0,
+      "length": 10,
+      "width": 4,
+      "heading_degrees": 0
+    },
+    "bay_barriers": {
+      "closed_end": "rear"
+    },
+    "obstacles": [],
+    "decorations": [],
+    "briefing": "Start ahead of the bay and reverse through its only entrance."
+  },
+  {
+    "id": "barrier_north",
+    "name": "03 | Northbound entry",
+    "category": "Basic with barriers",
+    "difficulty": 3,
+    "width": 48,
+    "height": 34,
+    "start": {
+      "x": 0,
+      "y": -12,
+      "heading_degrees": 90
+    },
+    "parking": {
+      "x": 0,
+      "y": 8,
+      "length": 10,
+      "width": 4,
+      "heading_degrees": 90
+    },
+    "bay_barriers": {
+      "closed_end": "front"
+    },
+    "obstacles": [],
+    "decorations": [],
+    "briefing": "Enter from the south access lane and park against the end wall."
+  },
+  {
+    "id": "training_turn",
+    "name": "04 | Offset bay approach",
+    "category": "Basic with barriers",
+    "difficulty": 4,
+    "width": 56,
+    "height": 38,
+    "start": {
+      "x": -21,
+      "y": -7,
+      "heading_degrees": 0
+    },
+    "parking": {
+      "x": 18,
+      "y": 8,
+      "length": 10,
+      "width": 4,
+      "heading_degrees": 0
+    },
+    "bay_barriers": {
+      "closed_end": "front"
+    },
     "obstacles": [
       {
-        "x": 0,
-        "y": 11.8,
-        "length": 40,
-        "width": 1.4,
-        "kind": "sidewalk",
+        "x": -15,
+        "y": 11,
+        "length": 10,
+        "width": 1,
+        "kind": "wall",
         "heading_degrees": 0
       },
       {
-        "x": 0,
-        "y": -11.8,
-        "length": 40,
-        "width": 1.4,
-        "kind": "sidewalk",
+        "x": 5,
+        "y": -13,
+        "length": 12,
+        "width": 1,
+        "kind": "wall",
+        "heading_degrees": 0
+      }
+    ],
+    "decorations": [
+      {
+        "x": -3.5,
+        "y": -7,
+        "length": 47,
+        "width": 9,
+        "kind": "road",
+        "heading_degrees": 0
+      },
+      {
+        "x": -25,
+        "y": -7,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -20,
+        "y": -7,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
         "heading_degrees": 0
       },
       {
         "x": -15,
-        "y": 8,
-        "length": 4.5,
-        "width": 2.2,
-        "kind": "car_blue",
-        "heading_degrees": 90
+        "y": -7,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
       },
       {
-        "x": -9,
-        "y": 8,
-        "length": 4.5,
-        "width": 2.2,
-        "kind": "car_red",
-        "heading_degrees": 90
+        "x": -10,
+        "y": -7,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
       },
       {
-        "x": -3,
-        "y": 8,
-        "length": 4.5,
-        "width": 2.2,
-        "kind": "car_silver",
-        "heading_degrees": 90
-      },
-      {
-        "x": 3,
-        "y": 8,
-        "length": 4.5,
-        "width": 2.2,
-        "kind": "car_blue",
-        "heading_degrees": 90
-      },
-      {
-        "x": 9,
-        "y": 8,
-        "length": 4.5,
-        "width": 2.2,
-        "kind": "car_red",
-        "heading_degrees": 90
-      },
-      {
-        "x": 15,
-        "y": 8,
-        "length": 4.5,
-        "width": 2.2,
-        "kind": "car_silver",
-        "heading_degrees": 90
-      },
-      {
-        "x": -14,
-        "y": -8,
-        "length": 4.5,
-        "width": 2.2,
-        "kind": "car_blue",
-        "heading_degrees": 90
-      },
-      {
-        "x": -8,
-        "y": -8,
-        "length": 4.5,
-        "width": 2.2,
-        "kind": "car_red",
-        "heading_degrees": 90
-      },
-      {
-        "x": 8,
-        "y": -8,
-        "length": 4.5,
-        "width": 2.2,
-        "kind": "car_silver",
-        "heading_degrees": 90
-      },
-      {
-        "x": 14,
-        "y": -8,
-        "length": 4.5,
-        "width": 2.2,
-        "kind": "car_blue",
-        "heading_degrees": 90
+        "x": -5,
+        "y": -7,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
       },
       {
         "x": 0,
-        "y": -8,
-        "length": 6,
-        "width": 2.2,
+        "y": -7,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 5,
+        "y": -7,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 10,
+        "y": -7,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 15,
+        "y": -7,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      }
+    ],
+    "briefing": "Leave the lower approach lane and line up with the offset bay."
+  },
+  {
+    "id": "training_corner",
+    "name": "05 | Corner staging yard",
+    "category": "Basic with barriers",
+    "difficulty": 5,
+    "width": 64,
+    "height": 44,
+    "start": {
+      "x": -26,
+      "y": -12,
+      "heading_degrees": 0
+    },
+    "parking": {
+      "x": 21,
+      "y": 13,
+      "length": 10,
+      "width": 4,
+      "heading_degrees": 90
+    },
+    "bay_barriers": {
+      "closed_end": "front"
+    },
+    "obstacles": [
+      {
+        "x": -15,
+        "y": 10,
+        "length": 14,
+        "width": 1,
+        "kind": "wall",
+        "heading_degrees": 0
+      },
+      {
+        "x": 0,
+        "y": -17,
+        "length": 18,
+        "width": 1,
+        "kind": "wall",
+        "heading_degrees": 0
+      },
+      {
+        "x": -28,
+        "y": 4,
+        "length": 1,
+        "width": 12,
+        "kind": "wall",
+        "heading_degrees": 0
+      },
+      {
+        "x": 9,
+        "y": 1,
+        "length": 7,
+        "width": 3,
         "kind": "island",
         "heading_degrees": 0
       }
     ],
     "decorations": [
       {
-        "x": -15,
-        "y": 8,
-        "length": 5.2,
-        "width": 3.2,
-        "kind": "stall",
-        "heading_degrees": 90
+        "x": -4.5,
+        "y": -12,
+        "length": 53,
+        "width": 9,
+        "kind": "road",
+        "heading_degrees": 0
       },
       {
-        "x": -9,
-        "y": 8,
-        "length": 5.2,
-        "width": 3.2,
-        "kind": "stall",
-        "heading_degrees": 90
+        "x": -29,
+        "y": -12,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
       },
       {
-        "x": -3,
-        "y": 8,
-        "length": 5.2,
-        "width": 3.2,
-        "kind": "stall",
-        "heading_degrees": 90
+        "x": -24,
+        "y": -12,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
       },
       {
-        "x": 3,
-        "y": 8,
-        "length": 5.2,
-        "width": 3.2,
-        "kind": "stall",
-        "heading_degrees": 90
-      },
-      {
-        "x": 9,
-        "y": 8,
-        "length": 5.2,
-        "width": 3.2,
-        "kind": "stall",
-        "heading_degrees": 90
-      },
-      {
-        "x": 15,
-        "y": 8,
-        "length": 5.2,
-        "width": 3.2,
-        "kind": "stall",
-        "heading_degrees": 90
+        "x": -19,
+        "y": -12,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
       },
       {
         "x": -14,
-        "y": -8,
-        "length": 5.2,
-        "width": 3.2,
-        "kind": "stall",
-        "heading_degrees": 90
-      },
-      {
-        "x": -8,
-        "y": -8,
-        "length": 5.2,
-        "width": 3.2,
-        "kind": "stall",
-        "heading_degrees": 90
-      },
-      {
-        "x": 8,
-        "y": -8,
-        "length": 5.2,
-        "width": 3.2,
-        "kind": "stall",
-        "heading_degrees": 90
-      },
-      {
-        "x": 14,
-        "y": -8,
-        "length": 5.2,
-        "width": 3.2,
-        "kind": "stall",
-        "heading_degrees": 90
-      },
-      {
-        "x": -17,
-        "y": -2.8,
+        "y": -12,
         "length": 2,
-        "width": 0.12,
+        "width": 0.13,
         "kind": "lane",
         "heading_degrees": 0
       },
       {
-        "x": -12,
-        "y": -2.8,
+        "x": -9,
+        "y": -12,
         "length": 2,
-        "width": 0.12,
+        "width": 0.13,
         "kind": "lane",
         "heading_degrees": 0
       },
       {
-        "x": -7,
-        "y": -2.8,
+        "x": -4,
+        "y": -12,
         "length": 2,
-        "width": 0.12,
+        "width": 0.13,
         "kind": "lane",
         "heading_degrees": 0
       },
       {
-        "x": -2,
-        "y": -2.8,
+        "x": 1,
+        "y": -12,
         "length": 2,
-        "width": 0.12,
+        "width": 0.13,
         "kind": "lane",
         "heading_degrees": 0
       },
       {
-        "x": 3,
-        "y": -2.8,
+        "x": 6,
+        "y": -12,
         "length": 2,
-        "width": 0.12,
+        "width": 0.13,
         "kind": "lane",
         "heading_degrees": 0
       },
       {
-        "x": 8,
-        "y": -2.8,
+        "x": 11,
+        "y": -12,
         "length": 2,
-        "width": 0.12,
+        "width": 0.13,
         "kind": "lane",
         "heading_degrees": 0
       },
       {
-        "x": 13,
-        "y": -2.8,
+        "x": 16,
+        "y": -12,
         "length": 2,
-        "width": 0.12,
+        "width": 0.13,
         "kind": "lane",
         "heading_degrees": 0
       },
       {
-        "x": -16,
-        "y": 4.5,
-        "length": 0.18,
-        "width": 4,
+        "x": 21,
+        "y": -12,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 21,
+        "y": -2.5,
+        "length": 9,
+        "width": 19,
+        "kind": "road",
+        "heading_degrees": 0
+      },
+      {
+        "x": 21,
+        "y": -10,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 21,
+        "y": -5,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 21,
+        "y": 0,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 21,
+        "y": 5,
+        "length": 0.13,
+        "width": 2,
         "kind": "lane",
         "heading_degrees": 0
       }
-    ]
+    ],
+    "briefing": "Start at the west gate, cross the staging yard, then turn north."
   },
   {
-    "id": "divided_lot",
-    "name": "Divided parking lot",
+    "id": "training_chicane",
+    "name": "06 | Alternating gates",
+    "category": "Basic with barriers",
+    "difficulty": 6,
+    "width": 76,
+    "height": 50,
+    "start": {
+      "x": -30,
+      "y": -15,
+      "heading_degrees": 0
+    },
     "parking": {
-      "x": 12,
-      "y": 6,
+      "x": 28,
+      "y": 15,
       "length": 10,
       "width": 4,
       "heading_degrees": 0
     },
+    "bay_barriers": {
+      "closed_end": "front"
+    },
     "obstacles": [
       {
-        "x": 0,
-        "y": 11.8,
-        "length": 40,
-        "width": 1.4,
-        "kind": "sidewalk",
+        "x": -12,
+        "y": -14,
+        "length": 1,
+        "width": 22,
+        "kind": "wall",
         "heading_degrees": 0
-      },
-      {
-        "x": 0,
-        "y": -11.8,
-        "length": 40,
-        "width": 1.4,
-        "kind": "sidewalk",
-        "heading_degrees": 0
-      },
-      {
-        "x": -15,
-        "y": -8,
-        "length": 4.5,
-        "width": 2.2,
-        "kind": "car_blue",
-        "heading_degrees": 90
-      },
-      {
-        "x": -9,
-        "y": -8,
-        "length": 4.5,
-        "width": 2.2,
-        "kind": "car_red",
-        "heading_degrees": 90
-      },
-      {
-        "x": -3,
-        "y": -8,
-        "length": 4.5,
-        "width": 2.2,
-        "kind": "car_silver",
-        "heading_degrees": 90
-      },
-      {
-        "x": 3,
-        "y": -8,
-        "length": 4.5,
-        "width": 2.2,
-        "kind": "car_blue",
-        "heading_degrees": 90
       },
       {
         "x": 9,
-        "y": -8,
-        "length": 4.5,
-        "width": 2.2,
-        "kind": "car_red",
-        "heading_degrees": 90
+        "y": 14,
+        "length": 1,
+        "width": 22,
+        "kind": "wall",
+        "heading_degrees": 0
       },
       {
-        "x": 15,
-        "y": -8,
-        "length": 4.5,
-        "width": 2.2,
-        "kind": "car_silver",
-        "heading_degrees": 90
+        "x": -26,
+        "y": 17,
+        "length": 12,
+        "width": 1,
+        "kind": "wall",
+        "heading_degrees": 0
       },
       {
-        "x": -12,
-        "y": 6,
-        "length": 8,
-        "width": 2.5,
+        "x": 28,
+        "y": -18,
+        "length": 10,
+        "width": 1,
+        "kind": "wall",
+        "heading_degrees": 0
+      },
+      {
+        "x": -22,
+        "y": -20,
+        "length": 4,
+        "width": 2,
         "kind": "island",
         "heading_degrees": 0
       },
       {
-        "x": -2,
-        "y": 9,
-        "length": 4,
+        "x": 25,
+        "y": 0,
+        "length": 6,
         "width": 2,
         "kind": "island",
         "heading_degrees": 0
@@ -477,189 +471,1754 @@
     ],
     "decorations": [
       {
-        "x": -15,
-        "y": -8,
-        "length": 5.2,
-        "width": 3.2,
-        "kind": "stall",
-        "heading_degrees": 90
+        "x": -15.5,
+        "y": -15,
+        "length": 41,
+        "width": 9,
+        "kind": "road",
+        "heading_degrees": 0
+      },
+      {
+        "x": -34,
+        "y": -15,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -29,
+        "y": -15,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -24,
+        "y": -15,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -19,
+        "y": -15,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -14,
+        "y": -15,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
       },
       {
         "x": -9,
-        "y": -8,
-        "length": 5.2,
-        "width": 3.2,
-        "kind": "stall",
-        "heading_degrees": 90
-      },
-      {
-        "x": -3,
-        "y": -8,
-        "length": 5.2,
-        "width": 3.2,
-        "kind": "stall",
-        "heading_degrees": 90
-      },
-      {
-        "x": 3,
-        "y": -8,
-        "length": 5.2,
-        "width": 3.2,
-        "kind": "stall",
-        "heading_degrees": 90
-      },
-      {
-        "x": 9,
-        "y": -8,
-        "length": 5.2,
-        "width": 3.2,
-        "kind": "stall",
-        "heading_degrees": 90
-      },
-      {
-        "x": 15,
-        "y": -8,
-        "length": 5.2,
-        "width": 3.2,
-        "kind": "stall",
-        "heading_degrees": 90
-      },
-      {
-        "x": -17,
-        "y": -2.8,
+        "y": -15,
         "length": 2,
-        "width": 0.12,
+        "width": 0.13,
         "kind": "lane",
         "heading_degrees": 0
       },
       {
-        "x": -12,
-        "y": -2.8,
+        "x": -4,
+        "y": -15,
         "length": 2,
-        "width": 0.12,
+        "width": 0.13,
         "kind": "lane",
         "heading_degrees": 0
       },
       {
-        "x": -7,
-        "y": -2.8,
+        "x": 1,
+        "y": -15,
         "length": 2,
-        "width": 0.12,
+        "width": 0.13,
         "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 14.5,
+        "y": 15,
+        "length": 37,
+        "width": 9,
+        "kind": "road",
         "heading_degrees": 0
       },
       {
         "x": -2,
-        "y": -2.8,
+        "y": 15,
         "length": 2,
-        "width": 0.12,
+        "width": 0.13,
         "kind": "lane",
         "heading_degrees": 0
       },
       {
         "x": 3,
-        "y": -2.8,
+        "y": 15,
         "length": 2,
-        "width": 0.12,
+        "width": 0.13,
         "kind": "lane",
         "heading_degrees": 0
       },
       {
         "x": 8,
-        "y": -2.8,
+        "y": 15,
         "length": 2,
-        "width": 0.12,
+        "width": 0.13,
         "kind": "lane",
         "heading_degrees": 0
       },
       {
         "x": 13,
-        "y": -2.8,
+        "y": 15,
         "length": 2,
-        "width": 0.12,
+        "width": 0.13,
         "kind": "lane",
         "heading_degrees": 0
       },
       {
-        "x": -18,
-        "y": 1,
-        "length": 2.5,
-        "width": 0.35,
-        "kind": "crosswalk",
+        "x": 18,
+        "y": 15,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
         "heading_degrees": 0
       },
       {
-        "x": -18,
-        "y": 2,
-        "length": 2.5,
-        "width": 0.35,
-        "kind": "crosswalk",
+        "x": 23,
+        "y": 15,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
         "heading_degrees": 0
       },
       {
-        "x": -18,
-        "y": 3,
-        "length": 2.5,
-        "width": 0.35,
-        "kind": "crosswalk",
+        "x": 28,
+        "y": 15,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
         "heading_degrees": 0
       }
-    ]
+    ],
+    "briefing": "Drive between alternating gate walls before entering the far bay."
   },
   {
-    "id": "service_dock",
-    "name": "Service loading dock",
+    "id": "receiving_apron",
+    "name": "01 | Receiving entrance",
+    "category": "Industrial",
+    "difficulty": 1,
+    "width": 44,
+    "height": 30,
+    "start": {
+      "x": -16,
+      "y": 0,
+      "heading_degrees": 0
+    },
     "parking": {
-      "x": -11,
+      "x": 12,
       "y": 0,
       "length": 10,
       "width": 4,
       "heading_degrees": 0
     },
+    "bay_barriers": {
+      "closed_end": "front"
+    },
     "obstacles": [
       {
-        "x": 0,
-        "y": 11.8,
-        "length": 40,
-        "width": 1.4,
-        "kind": "sidewalk",
-        "heading_degrees": 0
-      },
-      {
-        "x": 0,
-        "y": -11.8,
-        "length": 40,
-        "width": 1.4,
-        "kind": "sidewalk",
-        "heading_degrees": 0
-      },
-      {
-        "x": 11,
-        "y": 8,
+        "x": -12,
+        "y": 10,
         "length": 12,
         "width": 6,
         "kind": "building",
         "heading_degrees": 0
       },
       {
-        "x": -12,
-        "y": 7,
-        "length": 6,
+        "x": 10,
+        "y": -10,
+        "length": 14,
+        "width": 6,
+        "kind": "building",
+        "heading_degrees": 0
+      },
+      {
+        "x": -1,
+        "y": 10,
+        "length": 3,
         "width": 3,
+        "kind": "crate",
+        "heading_degrees": 0
+      }
+    ],
+    "decorations": [
+      {
+        "x": 0.0,
+        "y": 0,
+        "length": 42.0,
+        "width": 9,
+        "kind": "road",
+        "heading_degrees": 0
+      },
+      {
+        "x": -19,
+        "y": 0,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -14,
+        "y": 0,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -9,
+        "y": 0,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -4,
+        "y": 0,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 6,
+        "y": 0,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 11,
+        "y": 0,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 16,
+        "y": 0,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      }
+    ],
+    "briefing": "Enter from the west apron and park at the receiving bay."
+  },
+  {
+    "id": "reverse_dispatch",
+    "name": "02 | Dispatch reverse dock",
+    "category": "Industrial",
+    "difficulty": 2,
+    "width": 52,
+    "height": 34,
+    "start": {
+      "x": 17,
+      "y": 0,
+      "heading_degrees": 0
+    },
+    "parking": {
+      "x": -16,
+      "y": 0,
+      "length": 10,
+      "width": 4,
+      "heading_degrees": 0
+    },
+    "bay_barriers": {
+      "closed_end": "rear"
+    },
+    "obstacles": [
+      {
+        "x": -17,
+        "y": 12,
+        "length": 14,
+        "width": 7,
+        "kind": "building",
+        "heading_degrees": 0
+      },
+      {
+        "x": 14,
+        "y": -12,
+        "length": 16,
+        "width": 7,
+        "kind": "building",
+        "heading_degrees": 0
+      },
+      {
+        "x": -4,
+        "y": 11,
+        "length": 4,
+        "width": 4,
         "kind": "crate",
         "heading_degrees": 0
       },
       {
-        "x": 0,
+        "x": 8,
+        "y": 11,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": -12,
+        "y": -11,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": -3,
+        "y": -11,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      }
+    ],
+    "decorations": [
+      {
+        "x": 0.0,
+        "y": 0,
+        "length": 50.0,
+        "width": 9,
+        "kind": "road",
+        "heading_degrees": 0
+      },
+      {
+        "x": -23,
+        "y": 0,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -18,
+        "y": 0,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -13,
+        "y": 0,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -8,
+        "y": 0,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -3,
+        "y": 0,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 7,
+        "y": 0,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 12,
+        "y": 0,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 17,
+        "y": 0,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 22,
+        "y": 0,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      }
+    ],
+    "briefing": "Start in the dispatch lane and reverse into the opposite dock."
+  },
+  {
+    "id": "warehouse_turn",
+    "name": "03 | Warehouse transfer",
+    "category": "Industrial",
+    "difficulty": 3,
+    "width": 64,
+    "height": 44,
+    "start": {
+      "x": -26,
+      "y": -10,
+      "heading_degrees": 0
+    },
+    "parking": {
+      "x": 21,
+      "y": 13,
+      "length": 10,
+      "width": 4,
+      "heading_degrees": 90
+    },
+    "bay_barriers": {
+      "closed_end": "front"
+    },
+    "obstacles": [
+      {
+        "x": -17,
+        "y": 11,
+        "length": 14,
+        "width": 12,
+        "kind": "building",
+        "heading_degrees": 0
+      },
+      {
+        "x": 10,
+        "y": -18,
+        "length": 18,
+        "width": 6,
+        "kind": "building",
+        "heading_degrees": 0
+      },
+      {
+        "x": -26,
+        "y": 15,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": -3,
+        "y": 13,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": 5,
+        "y": 16,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": -16,
+        "y": -18,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": -5,
+        "y": -17,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": 27,
+        "y": -16,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      }
+    ],
+    "decorations": [
+      {
+        "x": -5.0,
+        "y": -10,
+        "length": 52,
+        "width": 9,
+        "kind": "road",
+        "heading_degrees": 0
+      },
+      {
+        "x": -29,
+        "y": -10,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -24,
+        "y": -10,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -19,
+        "y": -10,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -14,
+        "y": -10,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -9,
+        "y": -10,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -4,
+        "y": -10,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 1,
+        "y": -10,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 6,
+        "y": -10,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 11,
+        "y": -10,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 16,
+        "y": -10,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 21,
+        "y": -1.5,
+        "length": 9,
+        "width": 17,
+        "kind": "road",
+        "heading_degrees": 0
+      },
+      {
+        "x": 21,
         "y": -8,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 21,
+        "y": -3,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 21,
+        "y": 2,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      }
+    ],
+    "briefing": "Leave the lower warehouse lane and deliver to the north dock."
+  },
+  {
+    "id": "distribution_yard",
+    "name": "04 | Distribution yard",
+    "category": "Industrial",
+    "difficulty": 4,
+    "width": 76,
+    "height": 52,
+    "start": {
+      "x": -31,
+      "y": -13,
+      "heading_degrees": 0
+    },
+    "parking": {
+      "x": 28,
+      "y": 13,
+      "length": 10,
+      "width": 4,
+      "heading_degrees": 0
+    },
+    "bay_barriers": {
+      "closed_end": "front"
+    },
+    "obstacles": [
+      {
+        "x": -22,
+        "y": 12,
+        "length": 16,
+        "width": 14,
+        "kind": "building",
+        "heading_degrees": 0
+      },
+      {
+        "x": 5,
+        "y": -20,
+        "length": 20,
+        "width": 8,
+        "kind": "building",
+        "heading_degrees": 0
+      },
+      {
+        "x": -28,
+        "y": -21,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": -18,
+        "y": -20,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": -7,
+        "y": 17,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": 2,
+        "y": 19,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": 10,
+        "y": 19,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": 29,
+        "y": -20,
+        "length": 8,
+        "width": 6,
+        "kind": "building",
+        "heading_degrees": 0
+      },
+      {
+        "x": -7,
+        "y": -1,
         "length": 8,
         "width": 2,
         "kind": "island",
         "heading_degrees": 0
       },
       {
+        "x": 12,
+        "y": -1,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": -33,
+        "y": 16,
+        "length": 3,
+        "width": 5,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": 33,
+        "y": -7,
+        "length": 3,
+        "width": 6,
+        "kind": "crate",
+        "heading_degrees": 0
+      }
+    ],
+    "decorations": [
+      {
+        "x": -34.0,
+        "y": -13,
+        "length": 6,
+        "width": 9,
+        "kind": "road",
+        "heading_degrees": 0
+      },
+      {
+        "x": -35,
+        "y": -13,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -31,
+        "y": -9.5,
+        "length": 9,
+        "width": 7,
+        "kind": "road",
+        "heading_degrees": 0
+      },
+      {
+        "x": -31,
+        "y": -11,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -7.5,
+        "y": -6,
+        "length": 47,
+        "width": 9,
+        "kind": "road",
+        "heading_degrees": 0
+      },
+      {
+        "x": -29,
+        "y": -6,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -24,
+        "y": -6,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -19,
+        "y": -6,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
         "x": -14,
+        "y": -6,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -9,
+        "y": -6,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -4,
+        "y": -6,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 1,
+        "y": -6,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 6,
+        "y": -6,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 11,
+        "y": -6,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 16,
+        "y": 3.5,
+        "length": 9,
+        "width": 19,
+        "kind": "road",
+        "heading_degrees": 0
+      },
+      {
+        "x": 16,
+        "y": -4,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 16,
+        "y": 1,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 16,
+        "y": 6,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 16,
+        "y": 11,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 22.0,
+        "y": 13,
+        "length": 12,
+        "width": 9,
+        "kind": "road",
+        "heading_degrees": 0
+      },
+      {
+        "x": 18,
+        "y": 13,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 23,
+        "y": 13,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      }
+    ],
+    "briefing": "Start at the freight entrance and reach a bay across the distribution yard."
+  },
+  {
+    "id": "crossdock_campus",
+    "name": "05 | Cross-dock campus",
+    "category": "Industrial",
+    "difficulty": 5,
+    "width": 88,
+    "height": 60,
+    "start": {
+      "x": -37,
+      "y": 17,
+      "heading_degrees": 0
+    },
+    "parking": {
+      "x": 32,
+      "y": -16,
+      "length": 10,
+      "width": 4,
+      "heading_degrees": 0
+    },
+    "bay_barriers": {
+      "closed_end": "front"
+    },
+    "obstacles": [
+      {
+        "x": -20,
+        "y": -4,
+        "length": 16,
+        "width": 20,
+        "kind": "building",
+        "heading_degrees": 0
+      },
+      {
+        "x": 9,
+        "y": 16,
+        "length": 18,
+        "width": 16,
+        "kind": "building",
+        "heading_degrees": 0
+      },
+      {
+        "x": -35,
+        "y": -21,
+        "length": 7,
+        "width": 7,
+        "kind": "building",
+        "heading_degrees": 0
+      },
+      {
+        "x": 32,
+        "y": 21,
+        "length": 10,
+        "width": 8,
+        "kind": "building",
+        "heading_degrees": 0
+      },
+      {
+        "x": -31,
+        "y": 26,
+        "length": 4,
+        "width": 3,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": -22,
+        "y": 25,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": -13,
+        "y": 25,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": -33,
+        "y": 2,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": -29,
+        "y": -15,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": -7,
+        "y": -22,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": 3,
+        "y": -23,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": 13,
+        "y": -23,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": 33,
+        "y": 4,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": 25,
+        "y": 7,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": 0,
+        "y": -5,
+        "length": 1,
+        "width": 10,
+        "kind": "wall",
+        "heading_degrees": 0
+      },
+      {
+        "x": -22,
+        "y": 10,
+        "length": 12,
+        "width": 1,
+        "kind": "wall",
+        "heading_degrees": 0
+      }
+    ],
+    "decorations": [
+      {
+        "x": -24.5,
+        "y": 17,
+        "length": 37,
+        "width": 9,
+        "kind": "road",
+        "heading_degrees": 0
+      },
+      {
+        "x": -41,
+        "y": 17,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -36,
+        "y": 17,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -31,
+        "y": 17,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -26,
+        "y": 17,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -21,
+        "y": 17,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -16,
+        "y": 17,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -11,
+        "y": 17,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -6,
+        "y": 0.5,
+        "length": 9,
+        "width": 33,
+        "kind": "road",
+        "heading_degrees": 0
+      },
+      {
+        "x": -6,
+        "y": -14,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -6,
+        "y": -9,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -6,
+        "y": -4,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -6,
+        "y": 1,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -6,
+        "y": 6,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -6,
+        "y": 11,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -6,
+        "y": 16,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 13.0,
+        "y": -16,
+        "length": 38,
+        "width": 9,
+        "kind": "road",
+        "heading_degrees": 0
+      },
+      {
+        "x": -4,
+        "y": -16,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 1,
+        "y": -16,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 6,
+        "y": -16,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 11,
+        "y": -16,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 16,
+        "y": -16,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 21,
+        "y": -16,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 26,
+        "y": -16,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 31,
+        "y": -16,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      }
+    ],
+    "briefing": "Transfer from the north dispatch area to a remote southern loading bay."
+  },
+  {
+    "id": "industrial_terminal",
+    "name": "06 | Freight terminal",
+    "category": "Industrial",
+    "difficulty": 6,
+    "width": 100,
+    "height": 70,
+    "start": {
+      "x": -42,
+      "y": -25,
+      "heading_degrees": 0
+    },
+    "parking": {
+      "x": 40,
+      "y": 24,
+      "length": 10,
+      "width": 4,
+      "heading_degrees": 90
+    },
+    "bay_barriers": {
+      "closed_end": "front"
+    },
+    "obstacles": [
+      {
+        "x": -25,
+        "y": 16,
+        "length": 24,
+        "width": 18,
+        "kind": "building",
+        "heading_degrees": 0
+      },
+      {
+        "x": 5,
+        "y": -18,
+        "length": 26,
+        "width": 18,
+        "kind": "building",
+        "heading_degrees": 0
+      },
+      {
+        "x": 25,
+        "y": 10,
+        "length": 18,
+        "width": 15,
+        "kind": "building",
+        "heading_degrees": 0
+      },
+      {
+        "x": -39,
+        "y": 24,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": -42,
+        "y": 12,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": -41,
         "y": -8,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": -29,
+        "y": -22,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": -20,
+        "y": -24,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": -13,
+        "y": -30,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": -3,
+        "y": 30,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": 7,
+        "y": 29,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": 18,
+        "y": 29,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": 28,
+        "y": 28,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": 44,
+        "y": -24,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": 35,
+        "y": -26,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": 30,
+        "y": -18,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": -13,
+        "y": 0,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": -4,
+        "y": 4,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": 12,
+        "y": -2,
+        "length": 4,
+        "width": 4,
+        "kind": "crate",
+        "heading_degrees": 0
+      },
+      {
+        "x": -41,
+        "y": -27,
+        "length": 5,
+        "width": 1,
+        "kind": "wall",
+        "heading_degrees": 0
+      },
+      {
+        "x": 0,
+        "y": 20,
+        "length": 1,
+        "width": 12,
+        "kind": "wall",
+        "heading_degrees": 0
+      }
+    ],
+    "decorations": [
+      {
+        "x": -42,
+        "y": -14.5,
+        "length": 9,
+        "width": 21,
+        "kind": "road",
+        "heading_degrees": 0
+      },
+      {
+        "x": -42,
+        "y": -23,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -42,
+        "y": -18,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -42,
+        "y": -13,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -42,
+        "y": -8,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -1.0,
+        "y": -4,
+        "length": 82,
+        "width": 9,
+        "kind": "road",
+        "heading_degrees": 0
+      },
+      {
+        "x": -40,
+        "y": -4,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -35,
+        "y": -4,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -30,
+        "y": -4,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -25,
+        "y": -4,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -20,
+        "y": -4,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -15,
+        "y": -4,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -10,
+        "y": -4,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -5,
+        "y": -4,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 0,
+        "y": -4,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 5,
+        "y": -4,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 10,
+        "y": -4,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 15,
+        "y": -4,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 20,
+        "y": -4,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 25,
+        "y": -4,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 30,
+        "y": -4,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 35,
+        "y": -4,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 40,
+        "y": 7.0,
+        "length": 9,
+        "width": 22,
+        "kind": "road",
+        "heading_degrees": 0
+      },
+      {
+        "x": 40,
+        "y": -2,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 40,
+        "y": 3,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 40,
+        "y": 8,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 40,
+        "y": 13,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      }
+    ],
+    "briefing": "Enter the southwest freight gate and navigate to the northeast terminal dock."
+  },
+  {
+    "id": "retail_entry",
+    "name": "01 | Small retail entrance",
+    "category": "Parking lot",
+    "difficulty": 1,
+    "width": 44,
+    "height": 30,
+    "start": {
+      "x": -17,
+      "y": 0,
+      "heading_degrees": 0
+    },
+    "parking": {
+      "x": 13,
+      "y": 0,
+      "length": 10,
+      "width": 4,
+      "heading_degrees": 0
+    },
+    "bay_barriers": {
+      "closed_end": "front"
+    },
+    "obstacles": [
+      {
+        "x": 0,
+        "y": 14.5,
+        "length": 44,
+        "width": 1,
+        "kind": "sidewalk",
+        "heading_degrees": 0
+      },
+      {
+        "x": 0,
+        "y": -14.5,
+        "length": 44,
+        "width": 1,
+        "kind": "sidewalk",
+        "heading_degrees": 0
+      },
+      {
+        "x": -15,
+        "y": 10.0,
         "length": 4.5,
         "width": 2.2,
         "kind": "car_blue",
@@ -667,7 +2226,671 @@
       },
       {
         "x": -8,
-        "y": -8,
+        "y": 10.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": -1,
+        "y": 10.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_silver",
+        "heading_degrees": 90
+      },
+      {
+        "x": 6,
+        "y": 10.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": 13,
+        "y": 10.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": -14,
+        "y": -10.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": -7,
+        "y": -10.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": 7,
+        "y": -10.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_silver",
+        "heading_degrees": 90
+      },
+      {
+        "x": 14,
+        "y": -10.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": 0,
+        "y": -10,
+        "length": 5,
+        "width": 2,
+        "kind": "island",
+        "heading_degrees": 0
+      }
+    ],
+    "decorations": [
+      {
+        "x": 0.0,
+        "y": 0,
+        "length": 42.0,
+        "width": 9,
+        "kind": "road",
+        "heading_degrees": 0
+      },
+      {
+        "x": -19,
+        "y": 0,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -14,
+        "y": 0,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -9,
+        "y": 0,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -4,
+        "y": 0,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 6,
+        "y": 0,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 11,
+        "y": 0,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 16,
+        "y": 0,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -15,
+        "y": 10.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -8,
+        "y": 10.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -1,
+        "y": 10.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 6,
+        "y": 10.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 13,
+        "y": 10.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -14,
+        "y": -10.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -7,
+        "y": -10.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 7,
+        "y": -10.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 14,
+        "y": -10.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      }
+    ],
+    "briefing": "Enter from the access road and park beside the short retail aisle."
+  },
+  {
+    "id": "retail_side_bay",
+    "name": "02 | Side-lot delivery",
+    "category": "Parking lot",
+    "difficulty": 2,
+    "width": 56,
+    "height": 36,
+    "start": {
+      "x": -23,
+      "y": -5,
+      "heading_degrees": 0
+    },
+    "parking": {
+      "x": 19,
+      "y": 8,
+      "length": 10,
+      "width": 4,
+      "heading_degrees": 0
+    },
+    "bay_barriers": {
+      "closed_end": "front"
+    },
+    "obstacles": [
+      {
+        "x": 0,
+        "y": 17.5,
+        "length": 56,
+        "width": 1,
+        "kind": "sidewalk",
+        "heading_degrees": 0
+      },
+      {
+        "x": 0,
+        "y": -17.5,
+        "length": 56,
+        "width": 1,
+        "kind": "sidewalk",
+        "heading_degrees": 0
+      },
+      {
+        "x": -21,
+        "y": 13.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": -14,
+        "y": 13.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": -7,
+        "y": 13.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_silver",
+        "heading_degrees": 90
+      },
+      {
+        "x": 0,
+        "y": 13.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": 7,
+        "y": 13.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": 14,
+        "y": 13.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_silver",
+        "heading_degrees": 90
+      },
+      {
+        "x": 21,
+        "y": 13.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": -21,
+        "y": -13.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": -14,
+        "y": -13.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": -7,
+        "y": -13.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_silver",
+        "heading_degrees": 90
+      },
+      {
+        "x": 0,
+        "y": -13.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": 7,
+        "y": -13.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": 14,
+        "y": -13.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_silver",
+        "heading_degrees": 90
+      },
+      {
+        "x": 21,
+        "y": -13.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": -8,
+        "y": 4,
+        "length": 9,
+        "width": 2,
+        "kind": "island",
+        "heading_degrees": 0
+      }
+    ],
+    "decorations": [
+      {
+        "x": 0.0,
+        "y": -5,
+        "length": 54.0,
+        "width": 9,
+        "kind": "road",
+        "heading_degrees": 0
+      },
+      {
+        "x": -25,
+        "y": -5,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -20,
+        "y": -5,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -15,
+        "y": -5,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -10,
+        "y": -5,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -5,
+        "y": -5,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 0,
+        "y": -5,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 5,
+        "y": -5,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 10,
+        "y": -5,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 15,
+        "y": -5,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 20,
+        "y": -5,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 25,
+        "y": -5,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -21,
+        "y": 13.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -14,
+        "y": 13.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -7,
+        "y": 13.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 0,
+        "y": 13.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 7,
+        "y": 13.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 14,
+        "y": 13.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 21,
+        "y": 13.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -21,
+        "y": -13.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -14,
+        "y": -13.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -7,
+        "y": -13.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 0,
+        "y": -13.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 7,
+        "y": -13.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 14,
+        "y": -13.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 21,
+        "y": -13.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      }
+    ],
+    "briefing": "Approach from the southwest driveway and line up with the delivery bay."
+  },
+  {
+    "id": "divided_lot",
+    "name": "03 | Island turnaround",
+    "category": "Parking lot",
+    "difficulty": 3,
+    "width": 64,
+    "height": 44,
+    "start": {
+      "x": -27,
+      "y": -12,
+      "heading_degrees": 0
+    },
+    "parking": {
+      "x": 23,
+      "y": 13,
+      "length": 10,
+      "width": 4,
+      "heading_degrees": 90
+    },
+    "bay_barriers": {
+      "closed_end": "front"
+    },
+    "obstacles": [
+      {
+        "x": 0,
+        "y": 21.5,
+        "length": 64,
+        "width": 1,
+        "kind": "sidewalk",
+        "heading_degrees": 0
+      },
+      {
+        "x": 0,
+        "y": -21.5,
+        "length": 64,
+        "width": 1,
+        "kind": "sidewalk",
+        "heading_degrees": 0
+      },
+      {
+        "x": -25,
+        "y": 17.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": -18,
+        "y": 17.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": -11,
+        "y": 17.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_silver",
+        "heading_degrees": 90
+      },
+      {
+        "x": -4,
+        "y": 17.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": 3,
+        "y": 17.0,
         "length": 4.5,
         "width": 2.2,
         "kind": "car_red",
@@ -675,33 +2898,225 @@
       },
       {
         "x": 10,
-        "y": -8,
+        "y": 17.0,
         "length": 4.5,
         "width": 2.2,
         "kind": "car_silver",
         "heading_degrees": 90
       },
       {
-        "x": 16,
-        "y": -8,
+        "x": -25,
+        "y": -17.0,
         "length": 4.5,
         "width": 2.2,
         "kind": "car_blue",
         "heading_degrees": 90
+      },
+      {
+        "x": -18,
+        "y": -17.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": -11,
+        "y": -17.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_silver",
+        "heading_degrees": 90
+      },
+      {
+        "x": -4,
+        "y": -17.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": 3,
+        "y": -17.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": 10,
+        "y": -17.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_silver",
+        "heading_degrees": 90
+      },
+      {
+        "x": 17,
+        "y": -17.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": 24,
+        "y": -17.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": -3,
+        "y": 1,
+        "length": 18,
+        "width": 5,
+        "kind": "island",
+        "heading_degrees": 0
       }
     ],
     "decorations": [
       {
+        "x": 0.0,
+        "y": -12,
+        "length": 62.0,
+        "width": 9,
+        "kind": "road",
+        "heading_degrees": 0
+      },
+      {
+        "x": -29,
+        "y": -12,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -24,
+        "y": -12,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -19,
+        "y": -12,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
         "x": -14,
-        "y": -8,
+        "y": -12,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -9,
+        "y": -12,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -4,
+        "y": -12,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 1,
+        "y": -12,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 6,
+        "y": -12,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 11,
+        "y": -12,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 16,
+        "y": -12,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 21,
+        "y": -12,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 26,
+        "y": -12,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -25,
+        "y": 17.0,
         "length": 5.2,
         "width": 3.2,
         "kind": "stall",
         "heading_degrees": 90
       },
       {
-        "x": -8,
-        "y": -8,
+        "x": -18,
+        "y": 17.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -11,
+        "y": 17.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -4,
+        "y": 17.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 3,
+        "y": 17.0,
         "length": 5.2,
         "width": 3.2,
         "kind": "stall",
@@ -709,7 +3124,1659 @@
       },
       {
         "x": 10,
+        "y": 17.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -25,
+        "y": -17.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -18,
+        "y": -17.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -11,
+        "y": -17.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -4,
+        "y": -17.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 3,
+        "y": -17.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 10,
+        "y": -17.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 17,
+        "y": -17.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 24,
+        "y": -17.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      }
+    ],
+    "briefing": "Turn around the central island to reach the northbound service bay."
+  },
+  {
+    "id": "shopping_center",
+    "name": "04 | Shopping centre",
+    "category": "Parking lot",
+    "difficulty": 4,
+    "width": 76,
+    "height": 52,
+    "start": {
+      "x": -32,
+      "y": -15,
+      "heading_degrees": 0
+    },
+    "parking": {
+      "x": 28,
+      "y": 15,
+      "length": 10,
+      "width": 4,
+      "heading_degrees": 0
+    },
+    "bay_barriers": {
+      "closed_end": "front"
+    },
+    "obstacles": [
+      {
+        "x": 0,
+        "y": 25.5,
+        "length": 76,
+        "width": 1,
+        "kind": "sidewalk",
+        "heading_degrees": 0
+      },
+      {
+        "x": 0,
+        "y": -25.5,
+        "length": 76,
+        "width": 1,
+        "kind": "sidewalk",
+        "heading_degrees": 0
+      },
+      {
+        "x": -30,
+        "y": 21.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": -23,
+        "y": 21.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": -16,
+        "y": 21.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_silver",
+        "heading_degrees": 90
+      },
+      {
+        "x": -9,
+        "y": 21.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": -2,
+        "y": 21.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": 5,
+        "y": 21.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_silver",
+        "heading_degrees": 90
+      },
+      {
+        "x": 12,
+        "y": 21.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": 19,
+        "y": 21.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": -30,
+        "y": -21.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": -23,
+        "y": -21.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": -16,
+        "y": -21.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_silver",
+        "heading_degrees": 90
+      },
+      {
+        "x": -9,
+        "y": -21.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": -2,
+        "y": -21.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": 5,
+        "y": -21.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_silver",
+        "heading_degrees": 90
+      },
+      {
+        "x": 12,
+        "y": -21.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": 19,
+        "y": -21.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": 26,
+        "y": -21.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_silver",
+        "heading_degrees": 90
+      },
+      {
+        "x": -14,
+        "y": 0,
+        "length": 12,
+        "width": 5,
+        "kind": "island",
+        "heading_degrees": 0
+      },
+      {
+        "x": 10,
+        "y": 6,
+        "length": 12,
+        "width": 5,
+        "kind": "island",
+        "heading_degrees": 0
+      }
+    ],
+    "decorations": [
+      {
+        "x": 0.0,
+        "y": -15,
+        "length": 74.0,
+        "width": 9,
+        "kind": "road",
+        "heading_degrees": 0
+      },
+      {
+        "x": -35,
+        "y": -15,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -30,
+        "y": -15,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -25,
+        "y": -15,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -20,
+        "y": -15,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -15,
+        "y": -15,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -10,
+        "y": -15,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -5,
+        "y": -15,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 0,
+        "y": -15,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 5,
+        "y": -15,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 10,
+        "y": -15,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 15,
+        "y": -15,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 20,
+        "y": -15,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 25,
+        "y": -15,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 30,
+        "y": -15,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 35,
+        "y": -15,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -30,
+        "y": 21.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -23,
+        "y": 21.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -16,
+        "y": 21.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -9,
+        "y": 21.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -2,
+        "y": 21.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 5,
+        "y": 21.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 12,
+        "y": 21.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 19,
+        "y": 21.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -30,
+        "y": -21.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -23,
+        "y": -21.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -16,
+        "y": -21.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -9,
+        "y": -21.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -2,
+        "y": -21.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 5,
+        "y": -21.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 12,
+        "y": -21.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 19,
+        "y": -21.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 26,
+        "y": -21.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      }
+    ],
+    "briefing": "Enter the lower access lane and cross the busy shopping centre lot."
+  },
+  {
+    "id": "multilot_access",
+    "name": "05 | Divided multi-lot",
+    "category": "Parking lot",
+    "difficulty": 5,
+    "width": 88,
+    "height": 60,
+    "start": {
+      "x": -37,
+      "y": 16,
+      "heading_degrees": 0
+    },
+    "parking": {
+      "x": 33,
+      "y": -17,
+      "length": 10,
+      "width": 4,
+      "heading_degrees": 0
+    },
+    "bay_barriers": {
+      "closed_end": "front"
+    },
+    "obstacles": [
+      {
+        "x": 0,
+        "y": 29.5,
+        "length": 88,
+        "width": 1,
+        "kind": "sidewalk",
+        "heading_degrees": 0
+      },
+      {
+        "x": 0,
+        "y": -29.5,
+        "length": 88,
+        "width": 1,
+        "kind": "sidewalk",
+        "heading_degrees": 0
+      },
+      {
+        "x": -35,
+        "y": 25.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": -28,
+        "y": 25.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": -21,
+        "y": 25.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_silver",
+        "heading_degrees": 90
+      },
+      {
+        "x": -14,
+        "y": 25.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": -7,
+        "y": 25.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": 7,
+        "y": 25.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_silver",
+        "heading_degrees": 90
+      },
+      {
+        "x": 14,
+        "y": 25.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": 21,
+        "y": 25.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": 28,
+        "y": 25.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_silver",
+        "heading_degrees": 90
+      },
+      {
+        "x": 35,
+        "y": 25.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": -35,
+        "y": -25.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": -28,
+        "y": -25.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": -21,
+        "y": -25.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_silver",
+        "heading_degrees": 90
+      },
+      {
+        "x": -14,
+        "y": -25.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": -7,
+        "y": -25.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": 0,
+        "y": -25.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_silver",
+        "heading_degrees": 90
+      },
+      {
+        "x": 7,
+        "y": -25.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": 14,
+        "y": -25.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": 21,
+        "y": -25.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_silver",
+        "heading_degrees": 90
+      },
+      {
+        "x": -20,
+        "y": 1,
+        "length": 12,
+        "width": 5,
+        "kind": "island",
+        "heading_degrees": 0
+      },
+      {
+        "x": 16,
+        "y": -4,
+        "length": 10,
+        "width": 5,
+        "kind": "island",
+        "heading_degrees": 0
+      },
+      {
+        "x": 0,
+        "y": 16,
+        "length": 1,
+        "width": 28,
+        "kind": "wall",
+        "heading_degrees": 0
+      }
+    ],
+    "decorations": [
+      {
+        "x": -26.5,
+        "y": 16,
+        "length": 33,
+        "width": 9,
+        "kind": "road",
+        "heading_degrees": 0
+      },
+      {
+        "x": -41,
+        "y": 16,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -36,
+        "y": 16,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -31,
+        "y": 16,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -26,
+        "y": 16,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -21,
+        "y": 16,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -16,
+        "y": 16,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -11,
+        "y": 16,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -10,
+        "y": -0.5,
+        "length": 9,
+        "width": 33,
+        "kind": "road",
+        "heading_degrees": 0
+      },
+      {
+        "x": -10,
+        "y": -15,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -10,
+        "y": -10,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -10,
+        "y": -5,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -10,
+        "y": 0,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -10,
+        "y": 5,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -10,
+        "y": 10,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -10,
+        "y": 15,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 11.5,
+        "y": -17,
+        "length": 43,
+        "width": 9,
+        "kind": "road",
+        "heading_degrees": 0
+      },
+      {
+        "x": -8,
+        "y": -17,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -3,
+        "y": -17,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 2,
+        "y": -17,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 7,
+        "y": -17,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 12,
+        "y": -17,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 17,
+        "y": -17,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 22,
+        "y": -17,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 27,
+        "y": -17,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 32,
+        "y": -17,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -35,
+        "y": 25.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -28,
+        "y": 25.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -21,
+        "y": 25.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -14,
+        "y": 25.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -7,
+        "y": 25.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 7,
+        "y": 25.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 14,
+        "y": 25.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 21,
+        "y": 25.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 28,
+        "y": 25.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 35,
+        "y": 25.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -35,
+        "y": -25.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -28,
+        "y": -25.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -21,
+        "y": -25.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -14,
+        "y": -25.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -7,
+        "y": -25.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 0,
+        "y": -25.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 7,
+        "y": -25.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 14,
+        "y": -25.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 21,
+        "y": -25.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      }
+    ],
+    "briefing": "Leave the north entrance and find the opening into the southern delivery lot."
+  },
+  {
+    "id": "service_terminal",
+    "name": "06 | Terminal access roads",
+    "category": "Parking lot",
+    "difficulty": 6,
+    "width": 100,
+    "height": 66,
+    "start": {
+      "x": -43,
+      "y": -22,
+      "heading_degrees": 0
+    },
+    "parking": {
+      "x": 40,
+      "y": 22,
+      "length": 10,
+      "width": 4,
+      "heading_degrees": 90
+    },
+    "bay_barriers": {
+      "closed_end": "front"
+    },
+    "obstacles": [
+      {
+        "x": 0,
+        "y": 32.5,
+        "length": 100,
+        "width": 1,
+        "kind": "sidewalk",
+        "heading_degrees": 0
+      },
+      {
+        "x": 0,
+        "y": -32.5,
+        "length": 100,
+        "width": 1,
+        "kind": "sidewalk",
+        "heading_degrees": 0
+      },
+      {
+        "x": -40,
+        "y": 28.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": -33,
+        "y": 28.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": -26,
+        "y": 28.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_silver",
+        "heading_degrees": 90
+      },
+      {
+        "x": -19,
+        "y": 28.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": -12,
+        "y": 28.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": -5,
+        "y": 28.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_silver",
+        "heading_degrees": 90
+      },
+      {
+        "x": 2,
+        "y": 28.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": 9,
+        "y": 28.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": 16,
+        "y": 28.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_silver",
+        "heading_degrees": 90
+      },
+      {
+        "x": 23,
+        "y": 28.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": -30,
+        "y": -28.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": -23,
+        "y": -28.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": -16,
+        "y": -28.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_silver",
+        "heading_degrees": 90
+      },
+      {
+        "x": -9,
+        "y": -28.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": -2,
+        "y": -28.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": 5,
+        "y": -28.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_silver",
+        "heading_degrees": 90
+      },
+      {
+        "x": 12,
+        "y": -28.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": 19,
+        "y": -28.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_red",
+        "heading_degrees": 90
+      },
+      {
+        "x": 26,
+        "y": -28.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_silver",
+        "heading_degrees": 90
+      },
+      {
+        "x": 33,
+        "y": -28.0,
+        "length": 4.5,
+        "width": 2.2,
+        "kind": "car_blue",
+        "heading_degrees": 90
+      },
+      {
+        "x": -24,
         "y": -8,
+        "length": 18,
+        "width": 4,
+        "kind": "island",
+        "heading_degrees": 0
+      },
+      {
+        "x": 6,
+        "y": 10,
+        "length": 20,
+        "width": 5,
+        "kind": "island",
+        "heading_degrees": 0
+      },
+      {
+        "x": 26,
+        "y": -9,
+        "length": 12,
+        "width": 5,
+        "kind": "island",
+        "heading_degrees": 0
+      },
+      {
+        "x": -4,
+        "y": -22,
+        "length": 1,
+        "width": 22,
+        "kind": "wall",
+        "heading_degrees": 0
+      },
+      {
+        "x": -38,
+        "y": 15,
+        "length": 1,
+        "width": 12,
+        "kind": "wall",
+        "heading_degrees": 0
+      },
+      {
+        "x": 18,
+        "y": 24,
+        "length": 12,
+        "width": 1,
+        "kind": "wall",
+        "heading_degrees": 0
+      }
+    ],
+    "decorations": [
+      {
+        "x": -29.5,
+        "y": -22,
+        "length": 39,
+        "width": 9,
+        "kind": "road",
+        "heading_degrees": 0
+      },
+      {
+        "x": -47,
+        "y": -22,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -42,
+        "y": -22,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -37,
+        "y": -22,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -32,
+        "y": -22,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -27,
+        "y": -22,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -22,
+        "y": -22,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -17,
+        "y": -22,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -12,
+        "y": -22,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -10,
+        "y": -11.5,
+        "length": 9,
+        "width": 21,
+        "kind": "road",
+        "heading_degrees": 0
+      },
+      {
+        "x": -10,
+        "y": -20,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -10,
+        "y": -15,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -10,
+        "y": -10,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -10,
+        "y": -5,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 15.0,
+        "y": -1,
+        "length": 50,
+        "width": 9,
+        "kind": "road",
+        "heading_degrees": 0
+      },
+      {
+        "x": -8,
+        "y": -1,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -3,
+        "y": -1,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 2,
+        "y": -1,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 7,
+        "y": -1,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 12,
+        "y": -1,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 17,
+        "y": -1,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 22,
+        "y": -1,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 27,
+        "y": -1,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 32,
+        "y": -1,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 37,
+        "y": -1,
+        "length": 2,
+        "width": 0.13,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 40,
+        "y": 7.5,
+        "length": 9,
+        "width": 17,
+        "kind": "road",
+        "heading_degrees": 0
+      },
+      {
+        "x": 40,
+        "y": 1,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 40,
+        "y": 6,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": 40,
+        "y": 11,
+        "length": 0.13,
+        "width": 2,
+        "kind": "lane",
+        "heading_degrees": 0
+      },
+      {
+        "x": -40,
+        "y": 28.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -33,
+        "y": 28.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -26,
+        "y": 28.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -19,
+        "y": 28.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -12,
+        "y": 28.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": -5,
+        "y": 28.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 2,
+        "y": 28.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 9,
+        "y": 28.0,
         "length": 5.2,
         "width": 3.2,
         "kind": "stall",
@@ -717,84 +4784,101 @@
       },
       {
         "x": 16,
-        "y": -8,
+        "y": 28.0,
         "length": 5.2,
         "width": 3.2,
         "kind": "stall",
         "heading_degrees": 90
       },
       {
-        "x": -17.5,
-        "y": 0,
-        "length": 0.25,
-        "width": 5,
-        "kind": "loading",
-        "heading_degrees": 0
+        "x": 23,
+        "y": 28.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
       },
       {
-        "x": 3,
-        "y": 7,
-        "length": 0.18,
-        "width": 6,
-        "kind": "loading",
-        "heading_degrees": 0
+        "x": -30,
+        "y": -28.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
       },
       {
-        "x": -17,
-        "y": -2.8,
-        "length": 2,
-        "width": 0.12,
-        "kind": "lane",
-        "heading_degrees": 0
+        "x": -23,
+        "y": -28.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
       },
       {
-        "x": -12,
-        "y": -2.8,
-        "length": 2,
-        "width": 0.12,
-        "kind": "lane",
-        "heading_degrees": 0
+        "x": -16,
+        "y": -28.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
       },
       {
-        "x": -7,
-        "y": -2.8,
-        "length": 2,
-        "width": 0.12,
-        "kind": "lane",
-        "heading_degrees": 0
+        "x": -9,
+        "y": -28.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
       },
       {
         "x": -2,
-        "y": -2.8,
-        "length": 2,
-        "width": 0.12,
-        "kind": "lane",
-        "heading_degrees": 0
+        "y": -28.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
       },
       {
-        "x": 3,
-        "y": -2.8,
-        "length": 2,
-        "width": 0.12,
-        "kind": "lane",
-        "heading_degrees": 0
+        "x": 5,
+        "y": -28.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
       },
       {
-        "x": 8,
-        "y": -2.8,
-        "length": 2,
-        "width": 0.12,
-        "kind": "lane",
-        "heading_degrees": 0
+        "x": 12,
+        "y": -28.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
       },
       {
-        "x": 13,
-        "y": -2.8,
-        "length": 2,
-        "width": 0.12,
-        "kind": "lane",
-        "heading_degrees": 0
+        "x": 19,
+        "y": -28.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 26,
+        "y": -28.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
+      },
+      {
+        "x": 33,
+        "y": -28.0,
+        "length": 5.2,
+        "width": 3.2,
+        "kind": "stall",
+        "heading_degrees": 90
       }
-    ]
+    ],
+    "briefing": "Start on the southwest access road and deliver to the far terminal bay."
   }
 ]

@@ -37,10 +37,6 @@ class TimingTests(unittest.TestCase):
         self.app.advance_simulation(.2, 1, 0, False)
         self.app.advance_simulation(.2, 0, 0, False)
         self.assertAlmostEqual(self.app.driving_seconds, .4)
-        self.app.toggle_map_menu()
-        self.app.advance_simulation(.2, 1, 0, False)
-        self.assertAlmostEqual(self.app.driving_seconds, .4)
-        self.app.toggle_map_menu()
         self.app.focused = False
         self.app.advance_simulation(.2, 1, 0, False)
         self.assertAlmostEqual(self.app.driving_seconds, .4)
@@ -128,3 +124,37 @@ class TimingTests(unittest.TestCase):
         self.park_human()
         self.assertIsNotNone(self.app.records.error)
         self.assertEqual(len(self.app.records.attempts), 1)
+
+    def test_best_times_use_fastest_success_across_sessions_and_ignore_failed_retries(self):
+        key = comparison_key(self.app.scenario, self.app.truck.config)
+        for mode, outcome, duration in (("human", "success", 20), ("human", "success", 12),
+                ("human", "success", 18), ("human", "failure", 3), ("human", "aborted", 1),
+                ("ai", "success", 16), ("ai", "success", 9), ("ai", "success", 14)):
+            self.app.records.record(self.app.scenario, self.app.truck.config, mode, outcome, duration, 0)
+        for records in (self.app.records, AttemptRecords(self.path)):
+            self.assertEqual(records.best_success(key, "human")["driving_seconds"], 12)
+            self.assertEqual(records.best_success(key, "ai")["driving_seconds"], 9)
+            self.assertEqual(records.latest_success(key, "human")["driving_seconds"], 18)
+            self.assertIsNone(records.best_success("other-map", "human"))
+        other = create_scenario(self.app.maps[2])
+        self.app.records.record(other, self.app.truck.config, "human", "success", 2, 0)
+        self.assertEqual(self.app.records.best_success(key, "human")["driving_seconds"], 12)
+        self.assertEqual(self.app.records.best_success(comparison_key(other, self.app.truck.config), "human")["driving_seconds"], 2)
+
+    def test_sidebar_best_times_update_and_survive_reset_mode_change_and_restart(self):
+        self.app.select_map(1)
+        key = self.app.map_comparison_keys[1]
+        self.app.driving_seconds = 21
+        self.app.finish_run("success")
+        self.app.reset_truck()
+        self.app.driving_seconds = 25
+        self.app.finish_run("success")
+        self.app.set_mode("ai")
+        self.app.driving_seconds = 17
+        self.app.finish_run("success")
+        restored = ParkingSimulator(record_path=self.path)
+        self.assertEqual(restored.records.best_success(restored.map_comparison_keys[1], "human")["driving_seconds"], 21)
+        self.assertEqual(restored.records.best_success(restored.map_comparison_keys[1], "ai")["driving_seconds"], 17)
+        self.assertIsNone(restored.records.best_success(restored.map_comparison_keys[0], "human"))
+        self.assertEqual(self.app.records.best_success(key, "human")["driving_seconds"], 21)
+        restored.draw()

@@ -29,7 +29,10 @@ class BrowserViewTests(unittest.TestCase):
 
     def test_browser_inputs_reach_queue_in_order(self):
         list(self.view.drain_events())
-        events = [{"type": "keydown", "key": "Enter"}, {"type": "keyup", "key": "Enter"}]
+        events = [{"type": "keydown", "key": "Enter"}, {"type": "keyup", "key": "Enter"},
+                  {"type": "pointerdown", "x": 1188, "y": 200},
+                  {"type": "pointermove", "x": 1188, "y": 620},
+                  {"type": "pointerup", "x": 1188, "y": 620}]
         for event in events:
             request = Request(self.view.url + "/input", data=json.dumps(event).encode(),
                               headers={"Content-Type": "application/json"})

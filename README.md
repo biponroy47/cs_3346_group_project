@@ -40,42 +40,63 @@ the local server. Running without `--browser` keeps the native Pygame window.
 
 ## Controls
 
-- **W / Up:** accelerate forward; brake first if reversing.
-- **S / Down:** accelerate in reverse; brake first if moving forward.
-- **A / Left** and **D / Right:** steer the front wheels left/right.
+- **W:** accelerate forward; brake first if reversing.
+- **S:** accelerate in reverse; brake first if moving forward.
+- **A** and **D:** steer the front wheels left/right.
 - **Space:** brake to a stop.
 - **R:** reset the truck to the map's starting pose, keeping the current parking spot.
-- **Mode: Human / Mode: AI** button or **F2:** switch modes and reset the truck.
-- **Enter** in AI mode: start searching; after a result, reset and start another AI attempt.
+- **Shift:** cycle Human / AI once per press. Both options stay visible as a toggle; click either option to select it. Switching modes resets the run. F2 remains an alias.
+- **Enter** in AI mode: start when ready; after a result, reset the truck and timer and wait. Press Enter again to start a new search.
 - **Space** in AI mode: pause/resume the search or driving.
 - **Enter** after a human result: reset on the same map and parking spot.
-- **Select map** button or **M:** open/close the map preview panel.
-- **Escape:** close the map menu first; otherwise exit. The window's close button also exits.
+- **Left / Right arrows** or **< / >** buttons: browse category pages with wrapping, preserving the active run.
+- **Map thumbnails:** click to activate a map; the selected card is highlighted green.
+- **H** after a result: show/hide the result window without resetting the run.
+- **Up / Down:** select the previous/next map on the visible page, wrapping within that category. Selecting a different map resets the run.
+- **Escape:** exit. The window's close button also exits.
 
 Release the driving keys to coast to a stop. Release steering to gradually
 straighten the wheels. Steering while stopped turns the wheels, not the truck
-body. The simulation pauses when the window loses focus or the map menu is open.
-The panel shows all nine maps as labeled previews, including their fixed bays, obstacles,
-and starting trucks. Click a card or use arrow keys and Enter to select it. Close or
-Escape dismisses the panel without changing maps.
+body. The simulation pauses when the window loses focus. The right-hand carousel
+shows one map category at a time, with 128 x 80 previews and saved best times.
+Browsing pages preserves the current run. Selecting a map loads it immediately.
+Click a category tab or the category arrows to browse. The active category is
+green and its page number is shown above the cards. Use the mouse wheel, drag
+the vertical scrollbar, or click its track to reveal more maps. Scrolling does
+not select a map or reset an attempt. A keyboard diagram along the bottom shows
+the driving, navigation, mode, pause/brake, reset, result, and exit shortcuts.
+The native window and browser share the refreshed panel layout and system fonts.
 
 ## AI mode
 
 1. Select a map with a parking zone.
-2. Click **Mode: Human** to switch to **AI**, or press F2.
+2. Click **AI** on the toggle, or press Shift to switch modes.
 3. Press **Enter** to start.
 
 The AI runs incremental weighted Hybrid A* search, yielding back to the interface
 after small computation batches. Pale blue curves show explored movements; the
 stronger blue curve shows the best current candidate. An **orange preview truck**
-replays candidate controls while the search continues. It is a search preview,
-not movement of the actual vehicle. The **blue truck** stays at the starting pose
-until a complete route is found, then drives it in real time using the same
-vehicle updates and collision checks as human mode. No poses are teleported.
+replays candidate controls while searching. Orange silhouettes retain each computed
+candidate endpoint, rejected collision pose, and finished/colliding preview pose.
+Older orange positions fade as new planning batches add routes. A faint permanent
+layer (about 8% opacity) keeps the oldest positions visible; recent positions start
+near 50% and fade with subsequent batches. The latest returned route and moving
+preview are brightest (about 82%). When a solution is found, its route stays bright
+through driving and after the outcome. Rendering, pausing, or waiting after a result
+does not keep fading the scene. Resetting, changing maps, or switching modes clears
+all route layers. The actual blue truck is fully opaque and drawn on top.
+
+The blue truck stays at the starting pose until a complete route is found, then
+drives using the same vehicle updates/collision checks as human mode. Previews
+are separate from executed driving and do not affect timing or physical collisions.
+Both modes show the green SUCCESS / red FAILED window with timing and retry
+controls. Click Close or press H to inspect the saved route history without
+resetting; H reopens the window. Enter and R reset and wait for another Enter
+to start AI.
 
 Human throttle/steering input is disabled in AI mode. R, map selection,
 and mode changes cancel the current AI attempt. Space pauses/resumes. The empty
-map has no target, so AI mode asks you to select a parking map.
+custom scenarios without targets cannot start AI; every supplied map has a walled target.
 
 The initial planner uses 0.5 m position bins, 10-degree heading bins, and
 speed/steering/direction bookkeeping. It tries one-second forward/reverse
@@ -86,6 +107,13 @@ checks every physics tick. The score favors distance and penalizes reversing,
 direction changes, and steering. A weighted distance/heading heuristic speeds
 up search; global optimality and completeness are not guaranteed.
 
+The search also builds an obstacle-aware 1 m guidance grid from the selected map's
+actual bounds, with a width-based obstacle margin. This guides candidates around
+closed bay walls and long partitions; heading alignment gets more weight near the
+goal. Actual rollouts and playback still check the full rotated truck footprint.
+Guidance setup is counted in active planning time. The grid is only guidance and
+does not guarantee that every suggested corridor is driveable by the truck.
+
 Search stops after 20,000 expanded states or 40 seconds of active computation.
 Failure to find a route within those limits is reported separately from a
 collision and does not prove a map is impossible. Driving times and planning times are saved locally for comparing attempts.
@@ -95,27 +123,41 @@ Planner reference: [Dolgov et al., Practical Search Techniques in Path Planning 
 
 ## Maps
 
-The selector has three rows, with smaller 192 x 120 previews:
+The open **Basic** category and free-practice maps have been removed. Every map
+now has a fixed parking bay enclosed along both long sides and one short side.
+The remaining three pages each contain six levels:
 
-| Row | Maps | Contents |
-| --- | --- | --- |
-| Basic / open lots | Free practice, East bay, North bay | Empty pavement; the latter two have fixed bays at different positions/orientations |
-| Buildings / shipping crates | Building courtyard, Warehouse aisle, Shipping yard | Fixed target bays among buildings and containers |
-| Realistic parking lots | Retail lot entrance, Divided parking lot, Service loading dock | Parked cars, curbs/sidewalks, planted dividers, marked car spaces, and loading areas |
+| Category | Levels | World size progression | Examples |
+| --- | --- | --- | --- |
+| Basic with barriers | 1-6 | 40 x 28 to 76 x 50 m | Straight approach, reverse bay, northbound entry, offset bay, corner yard, alternating gates |
+| Industrial | 1-6 | 44 x 30 to 100 x 70 m | Receiving entrance, dispatch reverse dock, warehouse transfer, distribution yard, cross-dock campus, freight terminal |
+| Parking lot | 1-6 | 44 x 30 to 100 x 66 m | Retail entrance, side delivery, island turnaround, shopping centre, divided multi-lot, terminal access roads |
+
+Later levels have larger driving areas and more objects, roads, walls, cars,
+warehouses, and dividers. Every layout has an explicit realistic starting pose,
+such as an access-road entrance, receiving apron, dispatch lane, or another
+warehouse zone. The header shows the active scenario name and description; map cards show dimensions,
+and previews show the same starting pose and full layout.
+
+Left/Right browses categories without interrupting the active attempt. Up/Down
+selects maps within a category and automatically scrolls the list; the mouse wheel
+over the sidebar browses the six examples. Four cards are visible at once. Each
+card shows its level, dimensions, and saved best Human/AI driving times. Clicking
+a different map loads it and resets the run. All targets remain fixed.
+
+World size, geometry, and starts are part of the comparison key. Earlier records
+remain on disk, while redesigned layouts get separate best times.
 
 Pavement is dark charcoal, truck bays use white outlines without arrows, sidewalks
 are concrete, islands have green interiors, and containers have rust-colored ribs.
 Parked cars, buildings, crates, islands, and sidewalks are solid obstacles. Paint
 and other markings are drivable. The origin remains at the map center.
 
-Every bay is fixed in `maps.json`; the basic maps have varied predefined locations.
-Resetting, reselecting, or restarting preserves the layout. The retail entrance
-starts the truck near the left entrance; other maps start at the center. Human
-and AI always share the same map-specific start. Thumbnails render the same map
-geometry and obstacles as the full view.
-
-`maps.json` stores world coordinates in metres, `heading_degrees`, optional
-`start` poses, obstacle `kind` styles, and non-colliding `decorations`.
+Every bay is fixed in `maps.json`. The JSON includes `width`, `height`, `difficulty`,
+`briefing`, explicit `start`, `category`, styled solid `obstacles`, drivable
+`decorations`, and mandatory `bay_barriers` settings for these authored layouts.
+`parking_barriers()` generates the three walls with 0.4 m clearance and thickness.
+Human and AI always share identical starts and layouts.
 
 ## Parking timers and saved comparisons
 
@@ -124,8 +166,8 @@ geometry and obstacles as the full view.
 - AI driving time starts when the actual blue truck begins control replay.
   Search/candidate animation does not count as driving. Active AI planning time
   has its own readout and is saved separately.
-- Both driving clocks count simulation time at the same physics timestep. Map
-  selection and loss of focus pause timing; Space also pauses AI. Initial waiting
+- Both driving clocks count simulation time at the same physics timestep. Loss of focus pauses timing; Space also pauses AI. Map selection resets the
+  attempt and records a started unfinished run as aborted. Initial waiting
   before driving/Enter is excluded.
 - Finishing freezes and saves the time. Switching to AI keeps the latest successful
   Human time visible beside the fresh AI clock. After both succeed, the comparison
@@ -134,6 +176,9 @@ geometry and obstacles as the full view.
   exit append to `runs/attempts.jsonl`. Records include a timestamp, full map and
   truck settings, result, driving seconds, active planning seconds, and their sum.
   This sum is not an end-to-end wall-clock measurement.
+- The sidebar shows each map's fastest successful Human and AI driving times
+  across saved sessions. The lower comparison area still shows the latest successful
+  attempt, while the sidebar keeps the all-time best.
 - Successful baselines reload on restart and are specific to the map layout,
   starting pose, and vehicle settings. Failed/aborted retries do not replace them.
   R resets the live clock and preserves saved results. Local result files are
@@ -150,24 +195,25 @@ geometry and obstacles as the full view.
   steering inputs cannot move the truck while the result is displayed.
 - Press **Enter** to continue with a fresh attempt, or **R** to reset. Both
   return the truck to its starting pose and preserve the current map/target.
-  In AI mode, Enter starts another search; R waits for Enter before starting.
+  In AI mode, Enter after a result resets and waits; another Enter starts searching.
+  R also resets and waits.
   Select another map for a different target.
 
-The empty map has no success target, but collisions with its boundary still fail.
+All supplied maps have parking targets; touching their world boundary still fails.
 
 ## Map and motion
 
-The map is 40 by 25 metres, displayed at 20 pixels per metre in a 960 by 720
-window. The map uses dark pavement and white parking outlines, with no grid or coordinate labels.
-Map controls, speed, direction, and steering appear above it; driving controls appear below it.
-World coordinates start at the map's center, (0, 0); x increases right and y
-increases up. The map spans x = -20 to +20 metres and y = -12.5 to +12.5 metres.
-The display loop is capped at 60 FPS; physics runs in fixed 1/120-second steps.
+The window is 1220 by 740 pixels. Maps have independent world dimensions, up to
+100 x 70 metres. A uniform scale fits the entire map inside the 800 x 500 map
+viewport without stretching. Previews fit the same bounds. World (0, 0) remains
+at each map's center, x increases right, y increases up, and collisions use the
+selected map's actual bounds. Truck dimensions and physics stay in metres as
+maps grow; larger scenes show a proportionally smaller truck. Simulation uses
+fixed 1/120-second steps and rendering is capped at 60 FPS.
 
 The truck uses a simplified low-speed kinematic bicycle model, with dimensions
 and limits defined in `TruckConfig` in `vehicle.py`. Position tracks the rear
-axle midpoint. Most maps reset the **body center** to world (0, 0); the
-retail entrance uses its map-defined starting pose.
+axle midpoint. Every map resets the rear axle to its own `start` pose and heading.
 
 | Setting | Default |
 | --- | --- |
@@ -199,9 +245,22 @@ Model reference: [MathWorks mobile robot kinematics equations](https://www.mathw
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-All 56 tests pass. AI routes have been solved and replayed without collisions on
-all eight parking maps.
+All 82 tests pass. AI routes have been solved and replayed without collisions on
+all 18 parking maps.
 
-Human/AI controls, an initial Hybrid A* planner, and route animation are now
-implemented, together with saved Human/AI timing comparisons. Next: distance,
-maneuver and gear-change recording, broader evaluation, and planner tuning.
+## Next steps
+
+1. Record distance, gear changes, and maneuvers; add the same gear-change delay
+   to manual driving, AI planning, and replay.
+2. Version evaluation records, save planner parameters/failure reasons, and add
+   attempt history plus CSV export.
+3. Benchmark all maps and additional truck configurations, then collect matching
+   Human trials and report success rates, driving metrics, and planning time.
+4. Use the results to tune the planner and prepare reproducible demos/report.
+
+Human controls allow higher speeds than the current AI primitive target; evaluation
+must disclose this and include a matched-speed comparison before making speed claims.
+Optional improvements include route-layer controls/replay, zoom/pan for large maps,
+truck presets, and UI scaling/accessibility. See [context.md](context.md#prioritized-next-steps)
+for the detailed roadmap, acceptance criteria, suggestions, and current limitations.
+These items are planned; the current build records timing rather than the full metrics set.

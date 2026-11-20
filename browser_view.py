@@ -12,25 +12,27 @@ PAGE = b"""<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Truck parking simulator</title>
 <style>
-body{margin:0;background:#f0f0f0;color:#30363b;font:15px system-ui,sans-serif}
-main{max-width:1100px;margin:20px auto;padding:0 16px}
-header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-h1{font-size:20px;margin:0 auto 0 0}button{padding:8px 14px;background:white;border:1px solid #b6bec6;border-radius:5px;cursor:pointer}
-button:hover{background:#e7edf2}img{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 170px);outline:none;margin:8px auto}
-p{font-size:13px;color:#55616b;line-height:1.6}
-</style><main><header><h1>Truck parking simulator</h1>
-<button id="mode">Human / AI</button><button id="start">Enter: start / retry</button><button id="reset">Reset</button></header>
-<img id="screen" width="960" height="720" tabindex="0" alt="Live truck simulation. Use the Human / AI button to switch modes, then Enter to start AI. In human mode use W A S D or arrow keys to drive, and Space to brake.">
-<p>Choose a parking map and switch to AI, then press Enter. Orange truck: candidate preview while searching. Blue truck: actual driving.
-<br>Human: W/S or up/down to drive, A/D or left/right to steer, Space to brake. AI: Space to pause. R resets. F2 switches mode.</p>
+*{box-sizing:border-box}body{margin:0;background:#e9eef5;color:#1e2c3d;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1268px;margin:16px auto;padding:0 24px}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:0 4px 12px}
+.brand{margin-right:auto}.eyebrow{display:block;font-size:10px;font-weight:700;letter-spacing:.16em;color:#1c855b;margin-bottom:3px}
+h1{font-size:20px;font-weight:650;letter-spacing:-.5px;margin:0}.mode-hint{color:#687889;font-size:12px;margin-right:8px}
+button{padding:9px 15px;background:#fff;color:#27394d;border:1px solid #d2dce8;border-radius:8px;font:inherit;font-weight:550;cursor:pointer;box-shadow:0 1px 2px #1e2c3d08}
+button:first-of-type{background:#1c855b;border-color:#1c855b;color:white}button:hover{filter:brightness(.96)}button:focus-visible{outline:3px solid #86c7af;outline-offset:3px}
+img{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 130px);outline:none;margin:0 auto;border-radius:12px;box-shadow:0 12px 36px #1e2c3d12;touch-action:none;user-select:none}
+p{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:11px;color:#687889;margin:10px 4px;line-height:1.5}.legend{display:inline-flex;gap:6px;align-items:center}.dot{width:7px;height:7px;border-radius:50%;display:inline-block}.blue{background:#3c82ba}.orange{background:#e69442}
+@media(max-width:700px){main{padding:0 10px;margin:10px auto}.mode-hint{display:none}h1{font-size:17px}button{padding:7px 9px;font-size:12px}}
+</style><main><header><div class="brand"><span class="eyebrow">CS3346 / PARKING LAB</span><h1>Truck parking simulator</h1></div>
+<span class="mode-hint">Shift: Human / AI</span><button id="start">Start / retry <span aria-hidden="true">&#8629;</span></button><button id="reset">Reset</button></header>
+<img id="screen" width="1220" height="740" tabindex="0" draggable="false" alt="Live truck simulation. Shift switches Human / AI; Enter starts AI or resets a result. WASD drives, arrows browse maps and categories, Space brakes or pauses AI. Map categories and a draggable scrollbar are on the right; a keyboard guide is along the bottom.">
+<p><span class="legend"><i class="dot blue"></i>Actual truck <i class="dot orange"></i>AI routes &middot; latest is brightest</span><span>Successful times are saved per map &middot; AI planning is measured separately</span></p>
 </main><script>
 const screen=document.getElementById('screen');
-const keys=new Set(['w','a','s','d','r','m','ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','Enter','Escape','F2']);
+const keys=new Set(['w','a','s','d','r','h','ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','Enter','Escape','F2','Shift']);
 const held=new Set();
 let inputQueue=Promise.resolve();
 function send(event){inputQueue=inputQueue.then(()=>fetch('/input',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(event),keepalive:true})).catch(()=>{});return inputQueue;}
 function pulse(key){send({type:'keydown',key});send({type:'keyup',key});screen.focus();}
-document.getElementById('mode').onclick=()=>pulse('F2');
 document.getElementById('start').onclick=()=>pulse('Enter');
 document.getElementById('reset').onclick=()=>pulse('r');
 window.addEventListener('keydown',e=>{const key=e.key.length===1?e.key.toLowerCase():e.key;if(!keys.has(key))return;e.preventDefault();if(!held.has(key)){held.add(key);send({type:'keydown',key});}});
@@ -38,7 +40,17 @@ window.addEventListener('keyup',e=>{const key=e.key.length===1?e.key.toLowerCase
 window.addEventListener('blur',()=>{held.clear();send({type:'blur'});});
 window.addEventListener('focus',()=>send({type:'focus'}));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){held.clear();send({type:'blur'});}else send({type:'focus'});});
-screen.onclick=e=>{const r=screen.getBoundingClientRect();send({type:'click',x:(e.clientX-r.left)*960/r.width,y:(e.clientY-r.top)*720/r.height});screen.focus();};
+function position(e){const r=screen.getBoundingClientRect();return {x:(e.clientX-r.left)*screen.naturalWidth/r.width,y:(e.clientY-r.top)*screen.naturalHeight/r.height};}
+let pointerActive=false,dragged=false,origin=null,pendingMove=null,moveFrame=0;
+function flushMove(){moveFrame=0;if(pendingMove){send({type:'pointermove',...pendingMove});pendingMove=null;}}
+screen.addEventListener('pointerdown',e=>{if(e.button!==0)return;pointerActive=true;dragged=false;origin=position(e);screen.setPointerCapture(e.pointerId);send({type:'pointerdown',...origin});screen.focus();});
+screen.addEventListener('pointermove',e=>{if(!pointerActive)return;const p=position(e);if(Math.hypot(p.x-origin.x,p.y-origin.y)>3)dragged=true;pendingMove=p;if(!moveFrame)moveFrame=requestAnimationFrame(flushMove);});
+function endPointer(e){if(!pointerActive)return;pendingMove=position(e);if(moveFrame)cancelAnimationFrame(moveFrame);flushMove();pointerActive=false;send({type:'pointerup',...position(e)});}
+screen.addEventListener('pointerup',endPointer);
+screen.addEventListener('pointercancel',endPointer);
+screen.addEventListener('lostpointercapture',e=>{if(pointerActive)endPointer(e);});
+screen.onclick=e=>{if(!dragged)send({type:'click',...position(e)});dragged=false;screen.focus();};
+screen.addEventListener('wheel',e=>{e.preventDefault();const r=screen.getBoundingClientRect();send({type:'wheel',x:(e.clientX-r.left)*screen.naturalWidth/r.width,dy:e.deltaY});},{passive:false});
 let previous;
 async function refresh(){try{const response=await fetch('/frame.png',{cache:'no-store'});if(response.ok){const next=URL.createObjectURL(await response.blob());screen.src=next;if(previous)URL.revokeObjectURL(previous);previous=next;}}catch(error){}setTimeout(refresh,40);}
 send({type:'focus'});refresh();
@@ -78,7 +90,8 @@ class BrowserView:
                         raise ValueError("Invalid event size")
                     event = json.loads(self.rfile.read(length))
                     if not isinstance(event, dict) or event.get("type") not in (
-                        "keydown", "keyup", "click", "focus", "blur"
+                        "keydown", "keyup", "click", "wheel", "focus", "blur",
+                        "pointerdown", "pointermove", "pointerup"
                     ):
                         raise ValueError("Invalid event")
                     view.events.put_nowait(event)

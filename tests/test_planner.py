@@ -3,14 +3,14 @@
 from time import perf_counter
 import unittest
 
-from environment import MapDefinition, Rectangle, advance_truck, create_scenario, load_map_definitions
+from environment import MapDefinition, Rectangle, advance_truck, create_scenario, load_map_definitions, starting_truck
 from planner import ActionPlayer, HybridAStar
 from vehicle import Truck
 
 
 class PlannerTests(unittest.TestCase):
     def solve_and_replay(self, scenario):
-        truck = Truck()
+        truck = starting_truck(scenario.definition)
         planner = HybridAStar(truck, scenario, max_nodes=10000, max_seconds=15)
         deadline = perf_counter() + 20
         while planner.status == "searching" and perf_counter() < deadline:
@@ -34,7 +34,7 @@ class PlannerTests(unittest.TestCase):
         self.assertTrue(any(action.throttle < 0 for action in planner.actions))
 
     def test_route_avoids_buildings_on_fixed_building_map(self):
-        scenario = create_scenario(load_map_definitions()[3])
+        scenario = create_scenario(next(d for d in load_map_definitions() if d.id == "receiving_apron"))
         self.solve_and_replay(scenario)
 
     def test_search_limit_is_reported_without_claiming_impossibility(self):
@@ -48,4 +48,10 @@ class PlannerTests(unittest.TestCase):
 
     def test_ai_requires_a_parking_target(self):
         with self.assertRaisesRegex(ValueError, "parking zone"):
-            HybridAStar(Truck(), create_scenario(load_map_definitions()[0]))
+            HybridAStar(Truck(), create_scenario(MapDefinition("empty", "Empty fixture", ())))
+
+    def test_guidance_routes_around_closed_bay_walls(self):
+        definition = next(d for d in load_map_definitions() if d.id == 'training_turn')
+        planner = self.solve_and_replay(create_scenario(definition))
+        self.assertIsNotNone(planner.guide)
+        self.assertGreater(planner.guide.distance(25,8,7), planner.guide.distance(11,8,7))
