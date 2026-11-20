@@ -1,0 +1,47 @@
+[
+  {
+    "id": "empty",
+    "name": "Empty map",
+    "obstacles": []
+  },
+  {
+    "id": "open_east",
+    "name": "Open lot - east parking",
+    "obstacles": [],
+    "parking": {"x": 12, "y": 6, "length": 10, "width": 4, "heading_degrees": 0}
+  },
+  {
+    "id": "open_north",
+    "name": "Open lot - north parking",
+    "obstacles": [],
+    "parking": {"x": -10, "y": 5, "length": 10, "width": 4, "heading_degrees": 90}
+  },
+  {
+    "id": "courtyard",
+    "name": "Courtyard - random parking",
+    "random_parking": true,
+    "obstacles": [
+      {"x": -13, "y": 7, "length": 8, "width": 6},
+      {"x": 12, "y": -7, "length": 10, "width": 5}
+    ]
+  },
+  {
+    "id": "warehouses",
+    "name": "Warehouses - random parking",
+    "random_parking": true,
+    "obstacles": [
+      {"x": -12, "y": 0, "length": 6, "width": 13},
+      {"x": 12, "y": 0, "length": 6, "width": 13}
+    ]
+  },
+  {
+    "id": "loading_yard",
+    "name": "Loading yard - random parking",
+    "random_parking": true,
+    "obstacles": [
+      {"x": -13, "y": 7, "length": 8, "width": 5},
+      {"x": 12, "y": 7, "length": 9, "width": 5},
+      {"x": -10, "y": -7, "length": 7, "width": 5}
+    ]
+  }
+]
