@@ -48,10 +48,10 @@ class SimulationTimingTests(unittest.TestCase):
             app.advance_simulation(1 / 60, 1, 0, False)
         self.assertEqual(app.run_result, "failure")
 
-    def test_enter_and_reset_start_new_attempt_preserving_random_spot(self):
+    def test_enter_and_reset_start_new_attempt_preserving_fixed_spot(self):
         app = ParkingSimulator()
         self.addCleanup(pygame.quit)
-        app.select_map(3, seed=42)
+        app.select_map(3)
         original = app.scenario
         for result, key in (("success", pygame.K_RETURN), ("failure", pygame.K_r)):
             app.truck.x = 5
@@ -96,37 +96,62 @@ class SimulationTimingTests(unittest.TestCase):
         app.advance_simulation(0.2, 1, 0, False)
         self.assertEqual((app.truck.x, app.truck.speed), before)
         app.handle_event(pygame.event.Event(pygame.MOUSEBUTTONDOWN,
-                                          button=1, pos=app.menu_rows[3].center))
+                                          button=1, pos=app.map_cards[3].center))
         self.assertEqual(app.map_index, 3)
         self.assertFalse(app.map_menu_open)
         self.assertEqual(app.truck.speed, 0)
         self.assertEqual(app.truck.y, 0)
         self.assertIsNotNone(app.scenario.parking)
 
-    def test_reset_keeps_random_parking_spot(self):
+    def test_reset_keeps_fixed_parking_spot(self):
         app = ParkingSimulator()
         self.addCleanup(pygame.quit)
-        app.select_map(3, seed=42)
+        app.select_map(3)
         original = app.scenario
         app.advance_simulation(0.2, 1, 1, False)
         app.handle_event(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_r))
         self.assertEqual(app.scenario, original)
         self.assertEqual(app.truck.speed, 0)
 
-    def test_new_spot_button_regenerates_and_resets_motion(self):
-        from unittest.mock import patch
-
+    def test_reselecting_a_map_preserves_its_parking_bay(self):
         app = ParkingSimulator()
         self.addCleanup(pygame.quit)
-        app.select_map(3, seed=42)
-        original = app.scenario.parking
-        app.advance_simulation(0.2, 1, 0, False)
-        with patch("environment.random.SystemRandom.randrange", return_value=43):
+        for index in range(len(app.maps)):
+            app.select_map(index)
+            original = app.scenario.parking
+            app.select_map((index + 1) % len(app.maps))
+            app.select_map(index)
+            self.assertEqual(app.scenario.parking, original)
+
+    def test_preview_cards_select_every_map(self):
+        app = ParkingSimulator()
+        self.addCleanup(pygame.quit)
+        for index, rect in enumerate(app.map_cards):
+            app.toggle_map_menu()
             app.handle_event(pygame.event.Event(pygame.MOUSEBUTTONDOWN,
-                                              button=1, pos=app.new_spot_button.center))
-        self.assertEqual(app.scenario.seed, 43)
-        self.assertNotEqual(app.scenario.parking, original)
-        self.assertEqual(app.truck.speed, 0)
+                                              button=1, pos=rect.center))
+            self.assertEqual(app.map_index, index)
+            self.assertFalse(app.map_menu_open)
+            self.assertEqual(app.scenario.parking, app.maps[index].parking)
+
+    def test_panel_navigation_and_close_controls(self):
+        app = ParkingSimulator()
+        self.addCleanup(pygame.quit)
+        app.toggle_map_menu()
+        for key in (pygame.K_DOWN, pygame.K_RIGHT, pygame.K_RETURN):
+            app.handle_event(pygame.event.Event(pygame.KEYDOWN, key=key))
+        self.assertEqual(app.map_index, 4)
+        self.assertFalse(app.map_menu_open)
+        app.toggle_map_menu()
+        # Gaps inside the panel leave it open and do not select another map.
+        app.handle_event(pygame.event.Event(pygame.MOUSEBUTTONDOWN,
+                                          button=1, pos=(350, 360)))
+        self.assertTrue(app.map_menu_open)
+        self.assertEqual(app.map_index, 4)
+        app.handle_event(pygame.event.Event(pygame.MOUSEBUTTONDOWN,
+                                          button=1, pos=app.map_close_button.center))
+        self.assertFalse(app.map_menu_open)
+        self.assertEqual(app.map_index, 4)
 
     def test_escape_closes_menu_before_exiting(self):
         app = ParkingSimulator()

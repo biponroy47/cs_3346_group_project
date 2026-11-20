@@ -1,10 +1,10 @@
 """Map definitions, parking geometry, and obstacle checks in world metres."""
 
 from dataclasses import dataclass
+from functools import cached_property
 import json
-from math import ceil, cos, hypot, pi, radians, sin, tan
+from math import ceil, cos, hypot, radians, sin, tan
 from pathlib import Path
-import random
 
 from vehicle import Truck
 
@@ -84,21 +84,23 @@ class MapDefinition:
     name: str
     obstacles: tuple[Rectangle, ...]
     parking: Rectangle | None = None
-    random_parking: bool = False
 
 
 @dataclass(frozen=True)
 class Scenario:
     definition: MapDefinition
     parking: Rectangle | None
-    seed: int | None = None
+
+    @cached_property
+    def obstacle_polygons(self):
+        return tuple(obstacle.corners() for obstacle in self.definition.obstacles)
 
     def is_clear(self, polygon):
         if any(abs(x) > MAP_WIDTH_M / 2 or abs(y) > MAP_HEIGHT_M / 2
                for x, y in polygon):
             return False
-        return not any(polygons_overlap(polygon, obstacle.corners())
-                       for obstacle in self.definition.obstacles)
+        return not any(polygons_overlap(polygon, obstacle)
+                       for obstacle in self.obstacle_polygons)
 
     def is_parked(self, truck):
         """The user's success rule: the entire body must be in the bay.
@@ -125,43 +127,23 @@ def load_map_definitions(path=None):
             name=data["name"],
             obstacles=tuple(rectangle(item) for item in data.get("obstacles", [])),
             parking=rectangle(data["parking"]) if data.get("parking") else None,
-            random_parking=data.get("random_parking", False),
         ))
     return tuple(definitions)
 
 
-def create_scenario(definition, truck_config=None, seed=None):
-    """Choose one free parking spot; never regenerate during rendering/reset.
-
-    Reject spots near the starting truck, inside objects, or outside the map.
-    This checks geometry, not whether a driving route exists.
-    """
+def create_scenario(definition, truck_config=None):
+    """Load the map's fixed bay and validate its geometry and truck start."""
     truck = Truck() if truck_config is None else Truck(truck_config)
     scenario = Scenario(definition, definition.parking)
     spawn = truck_footprint(truck)
     if not scenario.is_clear(spawn):
         raise ValueError(f"Truck start is obstructed in {definition.name}")
-    if not definition.random_parking:
-        if scenario.parking and (
-            not scenario.is_clear(scenario.parking.corners())
-            or polygons_overlap(scenario.parking.corners(), spawn)
-        ):
-            raise ValueError(f"Parking spot is obstructed in {definition.name}")
-        return scenario
-
-    seed = seed if seed is not None else random.SystemRandom().randrange(2**32)
-    rng = random.Random(seed)
-    for _ in range(1000):
-        spot = Rectangle(
-            rng.uniform(-MAP_WIDTH_M / 2, MAP_WIDTH_M / 2),
-            rng.uniform(-MAP_HEIGHT_M / 2, MAP_HEIGHT_M / 2),
-            truck.config.length + 2, truck.config.width + 1.5,
-            rng.choice((0, pi / 2, pi, -pi / 2)),
-        )
-        clearance = spot.expanded(0.75).corners()
-        if scenario.is_clear(clearance) and not polygons_overlap(clearance, spawn):
-            return Scenario(definition, spot, seed)
-    raise ValueError(f"No free parking spot found in {definition.name}")
+    if scenario.parking and (
+        not scenario.is_clear(scenario.parking.corners())
+        or polygons_overlap(scenario.parking.corners(), spawn)
+    ):
+        raise ValueError(f"Parking spot is obstructed in {definition.name}")
+    return scenario
 
 
 def advance_truck(truck, scenario, dt, throttle, steering, brake):

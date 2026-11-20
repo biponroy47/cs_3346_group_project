@@ -3,7 +3,7 @@
 CS3346A, Group 38 - Bipon Roy and Ryan Bomon Irani.
 
 A Python/Pygame simulator for comparing manual truck parking with an AI planner.
-The current version supports driving a rigid truck across selectable parking maps with solid obstacles. See [context.md](context.md) for the
+The current version supports human driving and live AI parking across selectable maps, in a Pygame window or a local browser. See [context.md](context.md) for the
 project scope and numbered implementation plan.
 
 ## Setup
@@ -27,6 +27,17 @@ If the virtual environment is not activated, use `.venv/bin/python main.py`.
 In VS Code, select `.venv/bin/python` as the Python interpreter and use
 **Run Python File in Terminal**. Code Runner may use system Python instead.
 
+### Live browser
+
+```bash
+.venv/bin/python main.py --browser
+```
+
+Open http://127.0.0.1:8765. The browser streams the same Pygame rendering and
+sends keyboard/mouse input to the same simulation. It does not need another
+Python package. Use `--port 8766` if the default port is occupied. Ctrl+C stops
+the local server. Running without `--browser` keeps the native Pygame window.
+
 ## Controls
 
 - **W / Up:** accelerate forward; brake first if reversing.
@@ -34,15 +45,53 @@ In VS Code, select `.venv/bin/python` as the Python interpreter and use
 - **A / Left** and **D / Right:** steer the front wheels left/right.
 - **Space:** brake to a stop.
 - **R:** reset the truck to the map center, keeping the current parking spot.
-- **Enter** after success/failure: start another attempt on the same map and parking spot.
-- **Select map** button or **M:** open/close the map menu.
-- **New spot** button: generate a new parking spot on a random-parking map and reset the truck.
+- **Mode: Human / Mode: AI** button or **F2:** switch modes and reset the truck.
+- **Enter** in AI mode: start searching; after a result, reset and start another AI attempt.
+- **Space** in AI mode: pause/resume the search or driving.
+- **Enter** after a human result: reset on the same map and parking spot.
+- **Select map** button or **M:** open/close the map preview panel.
 - **Escape:** close the map menu first; otherwise exit. The window's close button also exits.
 
 Release the driving keys to coast to a stop. Release steering to gradually
 straighten the wheels. Steering while stopped turns the wheels, not the truck
 body. The simulation pauses when the window loses focus or the map menu is open.
-Click a menu row to select a map, or use Up/Down and Enter while the menu is open.
+The panel shows all six maps as labeled previews, including their fixed bays, obstacles,
+and starting trucks. Click a card or use arrow keys and Enter to select it. Close or
+Escape dismisses the panel without changing maps.
+
+## AI mode
+
+1. Select a map with a parking zone.
+2. Click **Mode: Human** to switch to **AI**, or press F2.
+3. Press **Enter** to start.
+
+The AI runs incremental weighted Hybrid A* search, yielding back to the interface
+after small computation batches. Pale blue curves show explored movements; the
+stronger blue curve shows the best current candidate. An **orange preview truck**
+replays candidate controls while the search continues. It is a search preview,
+not movement of the actual vehicle. The **blue truck** stays at the starting pose
+until a complete route is found, then drives it in real time using the same
+vehicle updates and collision checks as human mode. No poses are teleported.
+
+Human throttle/steering input is disabled in AI mode. R, map selection,
+and mode changes cancel the current AI attempt. Space pauses/resumes. The empty
+map has no target, so AI mode asks you to select a parking map.
+
+The initial planner uses 0.5 m position bins, 10-degree heading bins, and
+speed/steering/direction bookkeeping. It tries one-second forward/reverse
+movements with straight, left, or right steering, at up to 1.5 m/s. Motion
+templates use the same 1/120-second truck updates. Search collision samples
+are four ticks apart with a conservative 8 cm body margin; actual playback
+checks every physics tick. The score favors distance and penalizes reversing,
+direction changes, and steering. A weighted distance/heading heuristic speeds
+up search; global optimality and completeness are not guaranteed.
+
+Search stops after 20,000 expanded states or 40 seconds of active computation.
+Failure to find a route within those limits is reported separately from a
+collision and does not prove a map is impossible. Performance recording/export
+for comparing human and AI attempts is still future work.
+
+Planner reference: [Dolgov et al., Practical Search Techniques in Path Planning for Autonomous Driving](https://ai.stanford.edu/~ddolgov/papers/dolgov_gpp_stair08.pdf).
 
 ## Maps
 
@@ -51,21 +100,19 @@ Click a menu row to select a map, or use Up/Down and Enter while the menu is ope
 | Empty map | No parking target or obstacles |
 | Open lot - east parking | Fixed horizontal parking bay in the upper-right area |
 | Open lot - north parking | Fixed vertical parking bay in the upper-left area |
-| Courtyard - random parking | Two buildings and a randomized parking bay |
-| Warehouses - random parking | Two long buildings and a randomized parking bay |
-| Loading yard - random parking | Three rectangular objects and a randomized parking bay |
+| Courtyard | Two buildings and a fixed bay at (-10, -9) |
+| Warehouses | Two long buildings and a fixed bay at (3, 5) |
+| Loading yard | Three rectangular objects and a fixed bay at (-11, 0) |
 
 Parking bays have green outlines and an arrow indicating the intended heading.
 Gray rectangles are solid buildings/objects. Changing maps resets the truck.
-Random spots are generated when selecting a map or clicking **New spot**, and
-stay unchanged while driving or pressing R. Generation rejects spots outside
-the map, overlapping buildings, or too close to the starting truck. This checks
-geometry; it does not guarantee a feasible driving route.
+All parking bays are fixed in `maps.json`. Resetting, switching maps, and restarting
+the app preserve each map's parking position and orientation. The empty map has
+no parking bay. Previews use the same map data and drawing code as the active map.
 
-Map layouts are defined in `maps.json`, with world coordinates in metres and
-`heading_degrees` for parking orientation. `environment.py` loads these files,
-generates parking spots, and handles geometry/collisions. Each generated scenario
-retains a seed in memory for reproducible checks; saved scenario export is future work.
+Map layouts use world coordinates in metres and `heading_degrees` for parking
+orientation. `environment.py` loads the fixed bays, validates starts and parking
+geometry, and handles collisions.
 
 ## Success and failure
 
@@ -77,7 +124,8 @@ retains a seed in memory for reproducible checks; saved scenario export is futur
   steering inputs cannot move the truck while the result is displayed.
 - Press **Enter** to continue with a fresh attempt, or **R** to reset. Both
   return the truck to its starting pose and preserve the current map/target.
-  You can also select another map or use **New spot** for a different target.
+  In AI mode, Enter starts another search; R waits for Enter before starting.
+  Select another map for a different target.
 
 The empty map has no success target, but collisions with its boundary still fail.
 
@@ -124,5 +172,5 @@ Model reference: [MathWorks mobile robot kinematics equations](https://www.mathw
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-Step 3 is complete using the requested full-containment parking rule. Next:
-remaining scenario configuration work and manual-baseline performance recording.
+Human/AI controls, an initial Hybrid A* planner, and route animation are now
+implemented. Next: performance recording, broader scenario testing, and tuning.

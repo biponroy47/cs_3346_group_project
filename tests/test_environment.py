@@ -55,19 +55,19 @@ class ScenarioTests(unittest.TestCase):
         truck = Truck()
         spawn = truck_footprint(truck)
         for definition in load_map_definitions():
-            for seed in range(50) if definition.random_parking else (None,):
-                with self.subTest(map=definition.id, seed=seed):
-                    scenario = create_scenario(definition, seed=seed)
-                    self.assertTrue(scenario.is_clear(spawn))
-                    if scenario.parking:
-                        self.assertTrue(scenario.is_clear(scenario.parking.corners()))
-                        self.assertFalse(polygons_overlap(spawn, scenario.parking.corners()))
+            with self.subTest(map=definition.id):
+                scenario = create_scenario(definition)
+                self.assertTrue(scenario.is_clear(spawn))
+                if scenario.parking:
+                    self.assertTrue(scenario.is_clear(scenario.parking.corners()))
+                    self.assertFalse(polygons_overlap(spawn, scenario.parking.corners()))
 
-    def test_random_spot_is_reproducible_and_varies_with_seed(self):
-        definition = next(item for item in load_map_definitions() if item.random_parking)
-        first = create_scenario(definition, seed=42)
-        self.assertEqual(first, create_scenario(definition, seed=42))
-        self.assertNotEqual(first.parking, create_scenario(definition, seed=43).parking)
+    def test_parking_bays_are_fixed_in_map_data_across_reloads(self):
+        for first, reloaded in zip(load_map_definitions(), load_map_definitions()):
+            self.assertEqual(create_scenario(first).parking, first.parking)
+            self.assertEqual(create_scenario(first), create_scenario(reloaded))
+            if first.id != "empty":
+                self.assertIsNotNone(first.parking)
 
     def test_rotated_geometry_includes_corners_without_aabb_false_positive(self):
         body = Rectangle(0, 0, 8, 2, pi / 4).corners()

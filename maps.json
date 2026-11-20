@@ -18,8 +18,8 @@
   },
   {
     "id": "courtyard",
-    "name": "Courtyard - random parking",
-    "random_parking": true,
+    "name": "Courtyard",
+    "parking": {"x": -10, "y": -9, "length": 10, "width": 4, "heading_degrees": 0},
     "obstacles": [
       {"x": -13, "y": 7, "length": 8, "width": 6},
       {"x": 12, "y": -7, "length": 10, "width": 5}
@@ -27,8 +27,8 @@
   },
   {
     "id": "warehouses",
-    "name": "Warehouses - random parking",
-    "random_parking": true,
+    "name": "Warehouses",
+    "parking": {"x": 3, "y": 5, "length": 10, "width": 4, "heading_degrees": 0},
     "obstacles": [
       {"x": -12, "y": 0, "length": 6, "width": 13},
       {"x": 12, "y": 0, "length": 6, "width": 13}
@@ -36,8 +36,8 @@
   },
   {
     "id": "loading_yard",
-    "name": "Loading yard - random parking",
-    "random_parking": true,
+    "name": "Loading yard",
+    "parking": {"x": -11, "y": 0, "length": 10, "width": 4, "heading_degrees": 0},
     "obstacles": [
       {"x": -13, "y": 7, "length": 8, "width": 5},
       {"x": 12, "y": 7, "length": 9, "width": 5},
