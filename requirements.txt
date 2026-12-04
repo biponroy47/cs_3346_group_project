@@ -1,1 +1,2 @@
+# Runtime and test dependency. The rest of the project uses Python's standard library.
 pygame==2.6.1

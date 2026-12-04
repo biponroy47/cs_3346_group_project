@@ -83,6 +83,7 @@ class DrivingAction:
     throttle: float
     steering: float
     ticks: int
+    steering_ticks: int | None = None
 
 
 @dataclass
@@ -108,13 +109,21 @@ class ActionPlayer:
             return None
         action = self.actions[self.index]
         self.tick += 1
+        steering = action.steering
+        if action.steering_ticks is not None and self.tick > action.steering_ticks:
+            steering = 0.0
         if self.tick >= action.ticks:
             self.index += 1
             self.tick = 0
-        return action.throttle, action.steering
+        return action.throttle, steering
 
 
 class HybridAStar:
+    defer_goal_completion = False
+
+    def action_duration(self, steering):
+        return 120
+
     def __init__(self, truck, scenario, *, max_nodes=20000, max_seconds=40.0):
         if scenario.parking is None:
             raise ValueError("Choose a map with a parking zone")
@@ -156,6 +165,9 @@ class HybridAStar:
         route_distance = self.guide.distance(center_x, center_y, distance) if self.guide else distance
         return route_distance + 8.0 * max(0.0, 1-distance/20) * max(0.0, angle-0.1)
 
+    def priority(self, cost, state):
+        return cost + 2.5 * self.heuristic(state)
+
     def path_to(self, index=None):
         index = self.best_index if index is None else index
         actions = []
@@ -184,7 +196,7 @@ class HybridAStar:
             throttle = gear * min(1.5, limit) / limit
             samples = []
             distance = 0.0
-            for tick in range(1, 121):
+            for tick in range(1, self.action_duration(steering) + 1):
                 old_speed = truck.speed
                 truck.update(SIMULATION_DT, throttle, steering)
                 distance += abs((old_speed + truck.speed) * 0.5 * SIMULATION_DT)
@@ -217,7 +229,7 @@ class HybridAStar:
                 return None
             points.append(world[:2])
             parked = self.scenario.is_parked(self.scratch)
-            if parked or tick == 120:
+            if parked or tick == self.action_duration(steering):
                 cost = max(0.05, distance) * (1.1 if gear < 0 else 1.0)
                 cost += 2.0 if node.gear and gear != node.gear else 0.0
                 cost += 0.05 * abs(steering)
@@ -234,7 +246,7 @@ class HybridAStar:
             if self.guide is None:
                 self.guide = GoalGuide(self.scenario, self.config)
                 self.best_heuristic = self.heuristic(self.nodes[0].state)
-                self.frontier = [(self.best_heuristic, 0)]
+                self.frontier = [(self.priority(0.0, self.nodes[0].state), 0)]
             while self.frontier and perf_counter() < deadline:
                 if self.expanded >= self.max_nodes or self.compute_seconds + perf_counter() - started >= self.max_seconds:
                     self.status = "failed"
@@ -269,14 +281,68 @@ class HybridAStar:
                         if h < self.best_heuristic:
                             self.best_heuristic = h
                             self.best_index = child_index
-                        if parked:
+                        if parked and not self.defer_goal_completion:
                             self.best_index = child_index
                             self.actions = self.path_to(child_index)
                             self.status = "found"
                             return
-                        heapq.heappush(self.frontier, (cost + 2.5 * h, child_index))
+                        heapq.heappush(self.frontier, (self.priority(cost, state), child_index))
             if not self.frontier:
                 self.status = "failed"
                 self.message = "No route found in the search grid. Try another spot."
         finally:
             self.compute_seconds += perf_counter() - started
+
+
+class UniformCostSearch(HybridAStar):
+    """Uniform-cost search using nonnegative maneuver costs.
+
+    A reward is represented as a reduction in a positive edge cost: UCS needs
+    nonnegative edges for its first-goal-is-cheapest guarantee. Each steering
+    action has a modest cost so routes favor fewer, deliberate turns.
+    """
+
+    defer_goal_completion = True
+
+    def action_duration(self, steering):
+        # Leave enough time for the wheel to reach the selected angle and
+        # return to center before the next planned maneuver.
+        return 192 if steering else 120
+
+    def priority(self, cost, state):
+        return cost
+
+    def _template(self, state, gear, steering):
+        key = ("ucs", round(state[3], 8), round(state[4], 8), gear, steering)
+        if key not in self.motion_cache:
+            truck = Truck(self.config)
+            truck.x = truck.y = truck.heading = 0.0
+            truck.speed, truck.steering = state[3:]
+            limit = self.config.max_forward_speed if gear > 0 else self.config.max_reverse_speed
+            target_speed = (min(1.8, limit) if steering else limit)
+            throttle = gear * target_speed / limit
+            steering_ticks = 90 if steering else 120
+            samples = []
+            distance = 0.0
+            for tick in range(1, self.action_duration(steering) + 1):
+                old_speed = truck.speed
+                # Apply a brief steering pulse, then let the front wheels
+                # return to center instead of holding lock for the whole arc.
+                truck.update(SIMULATION_DT, throttle, steering if tick <= steering_ticks else 0)
+                distance += abs((old_speed + truck.speed) * 0.5 * SIMULATION_DT)
+                if tick % 4 == 0:
+                    samples.append((tick, snapshot(truck), distance))
+            self.motion_cache[key] = throttle, tuple(samples)
+        return self.motion_cache[key]
+
+    def _expand_action(self, node, gear, steering):
+        rollout = super()._expand_action(node, gear, steering)
+        if rollout is None:
+            return None
+        state, action, added_cost, points, parked = rollout
+        # Keep the UCS cost positive while making an unnecessary steering
+        # maneuver less attractive than continuing straight.
+        added_cost += 0.45 if steering else 0.0
+        if steering:
+            action = DrivingAction(action.throttle, action.steering, action.ticks, 90)
+        return state, action, added_cost, points, parked

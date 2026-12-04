@@ -201,7 +201,7 @@ def create_scenario(definition, truck_config=None):
     return scenario
 
 
-def advance_truck(truck, scenario, dt, throttle, steering, brake):
+def advance_truck(truck, scenario, dt, throttle, steering, brake, *, logger=None):
     """Stop at obstacles/edges, rolling back to the last valid pose.
 
     Subdivide motion so even the farthest body corner moves at most about
@@ -212,10 +212,17 @@ def advance_truck(truck, scenario, dt, throttle, steering, brake):
     distance_bound = (abs(truck.speed) + cfg.acceleration * dt) * dt
     corner_motion_bound = distance_bound * (1 + reach * tan(cfg.max_steering) / cfg.wheelbase)
     substeps = max(1, ceil(corner_motion_bound / 0.04))
+    if logger is not None:
+        logger.every("environment_motion", 1200, "environment.motion_check",
+                     substeps=substeps, throttle=throttle, steering=steering,
+                     brake=brake, dt=dt)
     for _ in range(substeps):
         previous = truck.x, truck.y, truck.heading
         truck.update(dt / substeps, throttle, steering, brake)
         if not scenario.is_clear(truck_footprint(truck)):
+            if logger is not None:
+                logger.event("environment.motion_blocked", pose=(truck.x, truck.y, truck.heading),
+                             throttle=throttle, steering=steering, substeps=substeps)
             truck.x, truck.y, truck.heading = previous
             truck.speed = 0.0
             return True
