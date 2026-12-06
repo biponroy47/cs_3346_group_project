@@ -3,8 +3,9 @@
 from time import perf_counter
 import unittest
 
-from environment import MapDefinition, Rectangle, advance_truck, create_scenario, load_map_definitions, starting_truck
-from planner import ActionPlayer, HybridAStar
+from environment import (MapDefinition, Rectangle, advance_truck, create_scenario,
+                         load_map_definitions, starting_truck)
+from planner import ActionPlayer, HybridAStar, SearchNode, UniformCostSearch
 from vehicle import Truck
 
 
@@ -45,6 +46,13 @@ class PlannerTests(unittest.TestCase):
         self.assertEqual(planner.status, "failed")
         self.assertIn("limit", planner.message)
         self.assertFalse(planner.actions)
+
+    def test_ucs_gear_switch_cost_scales_with_bay_distance(self):
+        planner = object.__new__(UniformCostSearch)
+        planner.goal_metrics = lambda state: (state[0], 0, 0)
+        node = SearchNode((3.0, 0, 0, 0, 0), 0, None, None, 1)
+        self.assertEqual(planner.gear_switch_cost(node, -1), 6.0)
+        self.assertEqual(planner.gear_switch_cost(node, 1), 0.0)
 
     def test_ai_requires_a_parking_target(self):
         with self.assertRaisesRegex(ValueError, "parking zone"):

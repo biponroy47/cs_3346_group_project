@@ -16,6 +16,9 @@ def comparison_key(scenario, config):
     definition.pop('category', None)  # Presentation metadata must not invalidate existing best times.
     definition.pop('difficulty', None)
     definition.pop('briefing', None)
+    # Authored parking entrance direction is encoded by the bay barrier geometry.
+    # Keep legacy comparison keys stable when the convenience field is present.
+    definition.pop('parking_entrance_heading', None)
     payload = {'map': definition, 'parking': asdict(scenario.parking) if scenario.parking else None,
                'vehicle': asdict(config)}
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()

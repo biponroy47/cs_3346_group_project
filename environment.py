@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from functools import cached_property
 import json
-from math import ceil, cos, hypot, radians, sin, tan
+from math import ceil, cos, hypot, pi, radians, sin, tan
 from pathlib import Path
 
 from vehicle import Truck
@@ -93,6 +93,7 @@ class MapDefinition:
     height: float = MAP_HEIGHT_M
     difficulty: int = 1
     briefing: str = ""
+    parking_entrance_heading: float | None = None
 
     def __post_init__(self):
         if self.width <= 0 or self.height <= 0:
@@ -162,6 +163,11 @@ def load_map_definitions(path=None):
             if parking is None:
                 raise ValueError("Bay barriers require a parking spot")
             obstacles += parking_barriers(parking, **data["bay_barriers"])
+        barrier_settings = data.get("bay_barriers") or {}
+        parking_entrance_heading = None
+        if parking is not None and data.get("bay_barriers"):
+            closed_end = barrier_settings.get("closed_end", "front")
+            parking_entrance_heading = parking.heading + (pi if closed_end == "front" else 0.0)
         definitions.append(MapDefinition(
             id=data["id"],
             name=data["name"],
@@ -176,6 +182,7 @@ def load_map_definitions(path=None):
             height=data.get("height", MAP_HEIGHT_M),
             difficulty=data.get("difficulty", 1),
             briefing=data.get("briefing", ""),
+            parking_entrance_heading=parking_entrance_heading,
         ))
     return tuple(definitions)
 

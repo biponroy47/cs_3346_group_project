@@ -13,7 +13,11 @@ from environment import (
     truck_footprint,
     starting_truck,
 )
-from planner import ActionPlayer, HybridAStar, UniformCostSearch, copy_truck, restore, snapshot
+from planner import (
+    ActionPlayer, HybridAStar, UniformCostSearch, UCS_DISTANCE_PROGRESS_WEIGHT,
+    UCS_ENTRANCE_ANGLE_REWARD_WEIGHT, UCS_GOAL_REWARD,
+    UCS_ORIENTATION_REWARD_WEIGHT, copy_truck, restore, snapshot,
+)
 from attempts import AttemptRecords, DEFAULT_RECORD_PATH, comparison_key
 from debuglog import RunLogger
 
@@ -571,7 +575,14 @@ class ParkingSimulator:
         self.planner = planner_type(self.truck, self.scenario)
         self.logger.event("ai.search.started", algorithm=self.ai_algorithm,
                           map_id=self.scenario.definition.id,
-                          max_nodes=self.planner.max_nodes, max_seconds=self.planner.max_seconds)
+                          max_nodes=self.planner.max_nodes, max_seconds=self.planner.max_seconds,
+                          distance_progress_weight=(UCS_DISTANCE_PROGRESS_WEIGHT
+                                                    if self.ai_algorithm == "ucs" else None),
+                          orientation_reward_weight=(UCS_ORIENTATION_REWARD_WEIGHT
+                                                     if self.ai_algorithm == "ucs" else None),
+                          entrance_angle_reward_weight=(UCS_ENTRANCE_ANGLE_REWARD_WEIGHT
+                                                        if self.ai_algorithm == "ucs" else None),
+                          goal_reward=(UCS_GOAL_REWARD if self.ai_algorithm == "ucs" else None))
         self.attempt_started = True
         self.ai_phase = "searching"
         self.ai_paused = False
@@ -633,6 +644,7 @@ class ParkingSimulator:
             self.logger.every("planner_batch", 100, "ai.search.progress",
                               status=self.planner.status, expanded=self.planner.expanded,
                               nodes=len(self.planner.nodes), frontier=len(self.planner.frontier),
+                              pruned_actions=getattr(self.planner, "pruned_actions", 0),
                               compute_seconds=round(self.planner.compute_seconds, 3))
             self.collect_planning_ghosts()
             while self.planner.new_edges:
