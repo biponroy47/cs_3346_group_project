@@ -134,7 +134,7 @@ class HybridAStar:
     def action_duration(self, steering):
         return 120
 
-    def __init__(self, truck, scenario, *, max_nodes=20000, max_seconds=40.0):
+    def __init__(self, truck, scenario, *, max_nodes=20000, max_seconds=None):
         if scenario.parking is None:
             raise ValueError("Choose a map with a parking zone")
         self.start = copy_truck(truck)
@@ -264,7 +264,9 @@ class HybridAStar:
                 self.best_heuristic = self.heuristic(self.nodes[0].state)
                 self.frontier = [(self.priority(0.0, self.nodes[0].state), 0)]
             while self.frontier and perf_counter() < deadline:
-                if self.expanded >= self.max_nodes or self.compute_seconds + perf_counter() - started >= self.max_seconds:
+                if (self.expanded >= self.max_nodes or
+                        (self.max_seconds is not None and
+                         self.compute_seconds + perf_counter() - started >= self.max_seconds)):
                     self.status = "failed"
                     self.message = "Search limit reached. Try another spot or reset."
                     return

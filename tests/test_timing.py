@@ -81,6 +81,15 @@ class TimingTests(unittest.TestCase):
         self.assertIsNotNone(self.app.records.latest_success(key, 'human'))
         self.assertIsNotNone(self.app.records.latest_success(key, 'ai'))
 
+    def test_ai_attempt_records_the_algorithm_selected_when_search_started(self):
+        self.app.set_mode('ai')
+        self.app.ai_algorithm = 'ucs'
+        self.app.start_ai()
+        self.app.ai_algorithm = 'astar'  # A later UI selection must not relabel this run.
+        self.app.reset_truck()  # Records the started search as aborted.
+        stored = AttemptRecords(self.path)
+        self.assertEqual(stored.attempts[-1]['algorithm'], 'ucs')
+
     def test_failed_and_aborted_runs_do_not_replace_successful_baseline(self):
         self.park_human()
         key = comparison_key(self.app.scenario, self.app.truck.config)

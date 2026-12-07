@@ -94,6 +94,7 @@ class ParkingSimulator:
         self.records = AttemptRecords(record_path)
         self.attempt_started = False
         self.attempt_recorded = False
+        self.attempt_algorithm = None
         self.driving_seconds = 0.0
         self.mode_button = pygame.Rect(624, 24, 200, 34)
         self.human_mode_button = pygame.Rect(624, 24, 100, 34)
@@ -528,6 +529,7 @@ class ParkingSimulator:
         self.driving_seconds = 0.0
         self.attempt_started = False
         self.attempt_recorded = False
+        self.attempt_algorithm = None
         self.accumulator = 0.0
         self.run_result = None
         self.result_message = None
@@ -561,7 +563,8 @@ class ParkingSimulator:
         if self.attempt_recorded:
             return
         self.records.record(self.scenario, self.truck.config, self.mode, result,
-                            self.driving_seconds, self.planning_seconds)
+                            self.driving_seconds, self.planning_seconds,
+                            algorithm=self.attempt_algorithm)
         self.attempt_recorded = True
 
     def abandon_attempt(self):
@@ -584,6 +587,7 @@ class ParkingSimulator:
                                                         if self.ai_algorithm == "ucs" else None),
                           goal_reward=(UCS_GOAL_REWARD if self.ai_algorithm == "ucs" else None))
         self.attempt_started = True
+        self.attempt_algorithm = "greedy_astar" if self.ai_algorithm == "astar" else "ucs"
         self.ai_phase = "searching"
         self.ai_paused = False
         self.preview_truck = copy_truck(self.truck)

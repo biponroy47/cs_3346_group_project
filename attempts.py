@@ -66,12 +66,14 @@ class AttemptRecords:
         """Fastest matching successful drive across all saved sessions."""
         return self._best.get((key, mode))
 
-    def record(self, scenario, config, mode, result, driving_seconds, planning_seconds):
+    def record(self, scenario, config, mode, result, driving_seconds, planning_seconds,
+               algorithm=None):
         item = {
             'recorded_at': datetime.now(timezone.utc).isoformat(),
             'comparison_key': comparison_key(scenario, config),
             'map_id': scenario.definition.id, 'map_name': scenario.definition.name,
-            'mode': mode, 'result': result,
+            'mode': mode, 'algorithm': algorithm if mode == 'ai' else None,
+            'result': result,
             'driving_seconds': round(driving_seconds, 6),
             'planning_seconds': round(planning_seconds, 6),
             'total_seconds': round(driving_seconds + planning_seconds, 6),
