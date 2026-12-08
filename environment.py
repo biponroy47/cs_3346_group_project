@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from functools import cached_property
 import json
-from math import ceil, cos, hypot, radians, sin, tan
+from math import ceil, cos, hypot, pi, radians, sin, tan
 from pathlib import Path
 
 from vehicle import Truck
@@ -93,6 +93,7 @@ class MapDefinition:
     height: float = MAP_HEIGHT_M
     difficulty: int = 1
     briefing: str = ""
+    parking_entrance_heading: float | None = None
 
     def __post_init__(self):
         if self.width <= 0 or self.height <= 0:
@@ -162,6 +163,11 @@ def load_map_definitions(path=None):
             if parking is None:
                 raise ValueError("Bay barriers require a parking spot")
             obstacles += parking_barriers(parking, **data["bay_barriers"])
+        barrier_settings = data.get("bay_barriers") or {}
+        parking_entrance_heading = None
+        if parking is not None and data.get("bay_barriers"):
+            closed_end = barrier_settings.get("closed_end", "front")
+            parking_entrance_heading = parking.heading + (pi if closed_end == "front" else 0.0)
         definitions.append(MapDefinition(
             id=data["id"],
             name=data["name"],
@@ -176,6 +182,7 @@ def load_map_definitions(path=None):
             height=data.get("height", MAP_HEIGHT_M),
             difficulty=data.get("difficulty", 1),
             briefing=data.get("briefing", ""),
+            parking_entrance_heading=parking_entrance_heading,
         ))
     return tuple(definitions)
 
@@ -201,7 +208,7 @@ def create_scenario(definition, truck_config=None):
     return scenario
 
 
-def advance_truck(truck, scenario, dt, throttle, steering, brake):
+def advance_truck(truck, scenario, dt, throttle, steering, brake, *, logger=None):
     """Stop at obstacles/edges, rolling back to the last valid pose.
 
     Subdivide motion so even the farthest body corner moves at most about
@@ -212,10 +219,17 @@ def advance_truck(truck, scenario, dt, throttle, steering, brake):
     distance_bound = (abs(truck.speed) + cfg.acceleration * dt) * dt
     corner_motion_bound = distance_bound * (1 + reach * tan(cfg.max_steering) / cfg.wheelbase)
     substeps = max(1, ceil(corner_motion_bound / 0.04))
+    if logger is not None:
+        logger.every("environment_motion", 1200, "environment.motion_check",
+                     substeps=substeps, throttle=throttle, steering=steering,
+                     brake=brake, dt=dt)
     for _ in range(substeps):
         previous = truck.x, truck.y, truck.heading
         truck.update(dt / substeps, throttle, steering, brake)
         if not scenario.is_clear(truck_footprint(truck)):
+            if logger is not None:
+                logger.event("environment.motion_blocked", pose=(truck.x, truck.y, truck.heading),
+                             throttle=throttle, steering=steering, substeps=substeps)
             truck.x, truck.y, truck.heading = previous
             truck.speed = 0.0
             return True

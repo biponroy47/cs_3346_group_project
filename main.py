@@ -1,6 +1,7 @@
 """Top-down truck parking simulator with human and live AI modes."""
 
 import argparse
+import sys
 from math import cos, degrees, sin
 import os
 
@@ -12,8 +13,13 @@ from environment import (
     truck_footprint,
     starting_truck,
 )
-from planner import ActionPlayer, HybridAStar, copy_truck, restore, snapshot
+from planner import (
+    ActionPlayer, HybridAStar, UniformCostSearch, UCS_DISTANCE_PROGRESS_WEIGHT,
+    UCS_ENTRANCE_ANGLE_REWARD_WEIGHT, UCS_GOAL_REWARD,
+    UCS_ORIENTATION_REWARD_WEIGHT, copy_truck, restore, snapshot,
+)
 from attempts import AttemptRecords, DEFAULT_RECORD_PATH, comparison_key
+from debuglog import RunLogger
 
 
 WINDOW_SIZE = (1220, 740)
@@ -34,7 +40,9 @@ MAP_BORDER = (190, 190, 190)
 class ParkingSimulator:
     """Own the window, events, coordinate conversion, and map drawing."""
 
-    def __init__(self, browser_view=None, record_path=DEFAULT_RECORD_PATH):
+    def __init__(self, browser_view=None, record_path=DEFAULT_RECORD_PATH, logger=None):
+        self.logger = logger or RunLogger()
+        self.logger.event("startup.pygame.begin")
         pygame.display.init()
         pygame.font.init()
         self.screen = pygame.display.set_mode(WINDOW_SIZE)
@@ -54,6 +62,7 @@ class ParkingSimulator:
         self.accumulator = 0.0
         self.focused = True
         self.maps = load_map_definitions()
+        self.logger.event("scenario.catalog.loaded", count=len(self.maps), source="maps.json")
         self.map_index = 0
         self.map_scroll = [0] * len(MAP_CATEGORIES)
         self.categories = MAP_CATEGORIES
@@ -61,6 +70,8 @@ class ParkingSimulator:
         self.category_maps = [tuple(i for i, item in enumerate(self.maps) if item.category == category)
                               for category in self.categories]
         self.scenario = create_scenario(self.maps[0], self.truck.config)
+        self.logger.event("scenario.created", map_id=self.maps[0].id,
+                          obstacles=len(self.scenario.definition.obstacles))
         self.truck = starting_truck(self.maps[0], self.truck.config)
         self.map_left_button = pygame.Rect(850, 68, 30, 30)
         self.map_right_button = pygame.Rect(1162, 68, 30, 30)
@@ -79,13 +90,17 @@ class ParkingSimulator:
         self.result_visible = True
         self.result_close_button = pygame.Rect(0, 0, 58, 24)
         self.mode = "human"
+        self.ai_algorithm = "astar"
         self.records = AttemptRecords(record_path)
         self.attempt_started = False
         self.attempt_recorded = False
+        self.attempt_algorithm = None
         self.driving_seconds = 0.0
         self.mode_button = pygame.Rect(624, 24, 200, 34)
         self.human_mode_button = pygame.Rect(624, 24, 100, 34)
         self.ai_mode_button = pygame.Rect(724, 24, 100, 34)
+        self.ucs_button = pygame.Rect(500, 54, 82, 24)
+        self.astar_button = pygame.Rect(586, 54, 112, 24)
         self.shift_keys = set()
         self.ai_phase = "ready"
         self.ai_paused = False
@@ -112,6 +127,7 @@ class ParkingSimulator:
         self.ghost_positions = []
         self.ghost_keys = set()
         self.ghost_node_index = 0
+        self.logger.event("startup.ready", mode=self.mode, map_id=self.maps[self.map_index].id)
 
     def world_to_screen(self, x_m, y_m):
         """Convert metres to pixels; world (0, 0) is the map's center.
@@ -374,7 +390,18 @@ class ParkingSimulator:
             active = self.mode == mode
             pygame.draw.rect(self.screen, ACCENT if active else (239, 243, 248), rect, border_radius=8)
             self.label(label, (rect.centerx-self.font.size(label)[0]//2, rect.y+7), color=PANEL if active else MUTED)
-        self.label("Shift to switch mode", (657, 61), font=self.category_font, color=MUTED)
+        self.label("Shift to switch mode", (700, 61), font=self.category_font, color=MUTED)
+        if self.mode == "ai":
+            self.label("Planner", (440, 59), font=self.category_font, color=MUTED)
+            for algorithm, rect, title in (("ucs", self.ucs_button, "UCS"),
+                                           ("astar", self.astar_button, "Greedy A*")):
+                active = self.ai_algorithm == algorithm
+                center = (rect.x + 10, rect.centery)
+                pygame.draw.circle(self.screen, ACCENT if active else MUTED, center, 7, 1)
+                if active:
+                    pygame.draw.circle(self.screen, ACCENT, center, 4)
+                text = self.category_font.render(title, True, INK if active else MUTED)
+                self.screen.blit(text, (rect.x + 22, rect.centery - text.get_height() // 2))
 
         for i, (rect, title) in enumerate(zip(self.category_buttons, ("Barrier bays", "Industrial", "Parking lot"))):
             active = i == self.category_index
@@ -492,6 +519,8 @@ class ParkingSimulator:
         self.configure_map_view()
         self.ensure_map_visible(index)
         self.reset_truck()
+        self.logger.event("scenario.selected", map_id=self.maps[index].id,
+                          obstacles=len(scenario.definition.obstacles))
 
     def reset_truck(self):
         self.abandon_attempt()
@@ -500,6 +529,7 @@ class ParkingSimulator:
         self.driving_seconds = 0.0
         self.attempt_started = False
         self.attempt_recorded = False
+        self.attempt_algorithm = None
         self.accumulator = 0.0
         self.run_result = None
         self.result_message = None
@@ -527,12 +557,14 @@ class ParkingSimulator:
         self.mode = mode
         self.browser_keys.clear()
         self.reset_truck()
+        self.logger.event("controls.mode_changed", mode=mode)
 
     def save_attempt(self, result):
         if self.attempt_recorded:
             return
         self.records.record(self.scenario, self.truck.config, self.mode, result,
-                            self.driving_seconds, self.planning_seconds)
+                            self.driving_seconds, self.planning_seconds,
+                            algorithm=self.attempt_algorithm)
         self.attempt_recorded = True
 
     def abandon_attempt(self):
@@ -542,8 +574,20 @@ class ParkingSimulator:
     def start_ai(self):
         if self.mode != "ai" or self.scenario.parking is None:
             return
-        self.planner = HybridAStar(self.truck, self.scenario)
+        planner_type = UniformCostSearch if self.ai_algorithm == "ucs" else HybridAStar
+        self.planner = planner_type(self.truck, self.scenario)
+        self.logger.event("ai.search.started", algorithm=self.ai_algorithm,
+                          map_id=self.scenario.definition.id,
+                          max_nodes=self.planner.max_nodes, max_seconds=self.planner.max_seconds,
+                          distance_progress_weight=(UCS_DISTANCE_PROGRESS_WEIGHT
+                                                    if self.ai_algorithm == "ucs" else None),
+                          orientation_reward_weight=(UCS_ORIENTATION_REWARD_WEIGHT
+                                                     if self.ai_algorithm == "ucs" else None),
+                          entrance_angle_reward_weight=(UCS_ENTRANCE_ANGLE_REWARD_WEIGHT
+                                                        if self.ai_algorithm == "ucs" else None),
+                          goal_reward=(UCS_GOAL_REWARD if self.ai_algorithm == "ucs" else None))
         self.attempt_started = True
+        self.attempt_algorithm = "greedy_astar" if self.ai_algorithm == "astar" else "ucs"
         self.ai_phase = "searching"
         self.ai_paused = False
         self.preview_truck = copy_truck(self.truck)
@@ -594,16 +638,32 @@ class ParkingSimulator:
                 or self.run_result is not None or self.ai_paused):
             return
         if self.ai_phase == "searching":
-            self.planner.step()
+            try:
+                self.planner.step()
+            except Exception as error:
+                self.logger.exception("ai.search.error", error, algorithm=self.ai_algorithm,
+                                      expanded=self.planner.expanded)
+                self.finish_run("failure", f"Planner error: {error}")
+                return
+            self.logger.every("planner_batch", 100, "ai.search.progress",
+                              status=self.planner.status, expanded=self.planner.expanded,
+                              nodes=len(self.planner.nodes), frontier=len(self.planner.frontier),
+                              pruned_actions=getattr(self.planner, "pruned_actions", 0),
+                              compute_seconds=round(self.planner.compute_seconds, 3))
             self.collect_planning_ghosts()
             while self.planner.new_edges:
                 points = [self.world_to_screen(*point) for point in self.planner.new_edges.popleft()]
                 pygame.draw.lines(self.search_surface, (128, 167, 194, 65), False, points, 1)
             if self.planner.status == "failed":
+                self.logger.event("ai.search.failed", reason=self.planner.message,
+                                  expanded=self.planner.expanded)
                 self.ai_phase = "finished"
                 self.finish_run("failure", self.planner.message)
                 return
             if self.planner.status == "found":
+                self.logger.event("ai.search.found", expanded=self.planner.expanded,
+                                  actions=len(self.planner.actions),
+                                  planning_seconds=round(self.planner.compute_seconds, 3))
                 if self.preview_truck is not None:
                     self.retain_ghost(self.preview_truck)
                 self.ai_player = ActionPlayer(self.planner.actions)
@@ -627,7 +687,8 @@ class ParkingSimulator:
                         self.preview_player = None
                         self.preview_accumulator = 0.0
                         break
-                    collision = advance_truck(self.preview_truck, self.scenario, SIMULATION_DT, *control, False)
+                    collision = advance_truck(self.preview_truck, self.scenario, SIMULATION_DT,
+                                              *control, False, logger=self.logger)
                     self.preview_accumulator = max(0.0, self.preview_accumulator - SIMULATION_DT)
                     if collision:
                         self.retain_ghost(self.preview_truck)
@@ -640,8 +701,12 @@ class ParkingSimulator:
                 control = self.ai_player.next_control()
                 if control is None:
                     if self.scenario.is_parked(self.truck):
+                        self.logger.event("ai.playback.completed", result="success",
+                                          actions=self.ai_player.index)
                         self.finish_run("success")
                     else:
+                        self.logger.event("ai.playback.incomplete", actions=self.ai_player.index,
+                                          pose=snapshot(self.truck))
                         self.finish_run("failure", "Route ended outside the parking zone. Reset to retry.")
                     return
                 self.advance_simulation(SIMULATION_DT, *control, False, ai_control=True)
@@ -655,6 +720,11 @@ class ParkingSimulator:
         if self.mode == "ai" and self.preview_truck is not None:
             self.retain_ghost(self.preview_truck)
         self.save_attempt(result)
+        self.logger.event("run.outcome", result=result, message=message,
+                          map_id=self.scenario.definition.id, mode=self.mode,
+                          driving_seconds=round(self.driving_seconds, 4),
+                          planning_seconds=round(self.planning_seconds, 4),
+                          record_error=self.records.error)
         self.run_result = result
         self.result_message = message
         self.result_visible = True
@@ -698,6 +768,7 @@ class ParkingSimulator:
     def handle_event(self, event):
         """Return False only when the application should close."""
         if event.type == pygame.QUIT:
+            self.logger.event("controls.quit", source="window")
             return False
         if event.type == pygame.MOUSEWHEEL:
             if pygame.mouse.get_pos()[0] >= 850:
@@ -717,6 +788,7 @@ class ParkingSimulator:
             self.focused = True
         elif event.type == pygame.KEYDOWN:
             if event.key == pygame.K_ESCAPE:
+                self.logger.event("controls.quit", source="escape")
                 return False
             elif event.key in (pygame.K_LEFT, pygame.K_RIGHT):
                 offset = 1 if event.key == pygame.K_RIGHT else -1
@@ -736,6 +808,8 @@ class ParkingSimulator:
             elif event.key == pygame.K_SPACE and self.mode == "ai":
                 if self.ai_phase in ("searching", "driving"):
                     self.ai_paused = not self.ai_paused
+                    self.logger.event("controls.ai_pause", paused=self.ai_paused,
+                                      phase=self.ai_phase)
             elif event.key == pygame.K_RETURN and self.mode == "ai":
                 if self.run_result is not None:
                     self.reset_truck()
@@ -763,6 +837,16 @@ class ParkingSimulator:
             elif self.ai_mode_button.collidepoint(event.pos):
                 if self.mode != "ai":
                     self.set_mode("ai")
+            elif self.mode == "ai" and self.ucs_button.collidepoint(event.pos):
+                if self.ai_algorithm != "ucs":
+                    self.ai_algorithm = "ucs"
+                    self.reset_truck()
+                    self.logger.event("controls.algorithm_changed", algorithm="ucs")
+            elif self.mode == "ai" and self.astar_button.collidepoint(event.pos):
+                if self.ai_algorithm != "astar":
+                    self.ai_algorithm = "astar"
+                    self.reset_truck()
+                    self.logger.event("controls.algorithm_changed", algorithm="astar")
             else:
                 for index in self.visible_map_indices:
                     rect = self.map_cards[index]
@@ -772,6 +856,15 @@ class ParkingSimulator:
         return True
 
     def draw(self):
+        self.logger.every("render_frame", 600, "render.frame", mode=self.mode,
+                          phase=self.ai_phase, size=WINDOW_SIZE)
+        try:
+            self._draw_frame()
+        except Exception as error:
+            self.logger.exception("render.error", error, mode=self.mode, phase=self.ai_phase)
+            raise
+
+    def _draw_frame(self):
         self.configure_map_view()
         self.screen.fill(BACKGROUND)
         self.draw_panels()
@@ -801,6 +894,7 @@ class ParkingSimulator:
         pygame.display.flip()
         if self.browser_view is not None:
             self.browser_view.publish(self.screen)
+            self.logger.every("browser_publish", 300, "browser.frame_published")
 
     def advance_simulation(self, elapsed, throttle, steering, brake, *, ai_control=False):
         if self.mode == "ai" and not ai_control:
@@ -810,6 +904,10 @@ class ParkingSimulator:
         if self.scenario.is_parked(self.truck):
             self.finish_run("success")
             return
+        self.logger.every("control_state", 600, "controls.simulation_state",
+                          source="ai" if ai_control else "human",
+                          throttle=throttle, steering=steering, brake=brake,
+                          pose=snapshot(self.truck), phase=self.ai_phase)
         if self.mode == "human" and throttle and not brake:
             self.attempt_started = True
         # Cap stalled frames to avoid a large jump after dragging the window.
@@ -818,7 +916,17 @@ class ParkingSimulator:
         while self.accumulator + 1e-12 >= SIMULATION_DT:
             if self.attempt_started:
                 self.driving_seconds += SIMULATION_DT
-            if advance_truck(self.truck, self.scenario, SIMULATION_DT, throttle, steering, brake):
+            try:
+                collision = advance_truck(self.truck, self.scenario, SIMULATION_DT,
+                                          throttle, steering, brake, logger=self.logger)
+            except Exception as error:
+                self.logger.exception("simulation.motion.error", error, throttle=throttle,
+                                      steering=steering, brake=brake, pose=snapshot(self.truck))
+                raise
+            if collision:
+                self.logger.event("environment.collision", map_id=self.scenario.definition.id,
+                                  pose=snapshot(self.truck), throttle=throttle,
+                                  steering=steering, ai_control=ai_control)
                 self.finish_run("failure")
                 return
             if self.scenario.is_parked(self.truck):
@@ -829,6 +937,9 @@ class ParkingSimulator:
     def run(self):
         """Render at up to 60 FPS and simulate with a fixed 1/120-second step."""
         running = True
+        self.logger.event("application.loop.started", fps=TARGET_FPS,
+                          simulation_dt=SIMULATION_DT,
+                          view="browser" if self.browser_view else "native")
         try:
             while running:
                 elapsed = self.clock.tick(TARGET_FPS) / 1000.0
@@ -853,11 +964,17 @@ class ParkingSimulator:
                         steering = int(held(pygame.K_a)) - int(held(pygame.K_d))
                         self.advance_simulation(elapsed, throttle, steering, held(pygame.K_SPACE))
                 self.draw()
+        except Exception as error:
+            self.logger.exception("application.loop.error", error, mode=self.mode,
+                                  phase=self.ai_phase, map_id=self.scenario.definition.id)
+            raise
         finally:
+            self.logger.event("application.loop.stopped", mode=self.mode, phase=self.ai_phase)
             self.abandon_attempt()
             pygame.quit()
             if self.browser_view is not None:
                 self.browser_view.close()
+            self.logger.close("error" if sys.exc_info()[0] else "stopped")
 
     def handle_browser_event(self, event):
         key_codes = {"w": pygame.K_w, "a": pygame.K_a, "s": pygame.K_s,
@@ -919,6 +1036,8 @@ if __name__ == "__main__":
     parser.add_argument("--browser", action="store_true", help="Run in a local browser instead of a native window")
     parser.add_argument("--port", type=int, default=8765, help="Local browser port (default: 8765)")
     args = parser.parse_args()
+    logger = RunLogger()
+    logger.event("startup.arguments", browser=args.browser, port=args.port)
     view = None
     if args.browser:
         os.environ["SDL_VIDEODRIVER"] = "dummy"
@@ -927,9 +1046,19 @@ if __name__ == "__main__":
         try:
             view = BrowserView(args.port)
         except OSError as error:
+            logger.exception("browser.start.error", error, port=args.port)
+            logger.close("startup_error")
             parser.error(f"Could not start browser view: {error}")
+        logger.event("browser.started", url=view.url)
         print(f"Truck simulator: {view.url} (Ctrl+C to stop)", flush=True)
     try:
-        ParkingSimulator(browser_view=view).run()
+        ParkingSimulator(browser_view=view, logger=logger).run()
     except KeyboardInterrupt:
-        pass
+        logger.event("application.interrupted", source="keyboard")
+        logger.close("interrupted")
+    except Exception as error:
+        logger.exception("startup.error", error)
+        logger.close("error")
+        if view is not None:
+            view.close()
+        raise
